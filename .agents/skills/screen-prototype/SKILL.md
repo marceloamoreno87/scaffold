@@ -1,17 +1,17 @@
 ---
 name: screen-prototype
-description: Criar ou revisar protótipos navegáveis de telas e jornadas com dados simulados, consumindo os tokens locais do design system e mantendo a stack da aplicação em aberto.
+description: Create or review navigable screen and journey prototypes with simulated data and local design tokens while keeping the application stack open.
 ---
 
-# Prototipar telas e jornadas
+# Prototype screens and journeys
 
-Leia o [guia local](../../../docs/design-workflow.md), requisitos ou spec da tela e o design em `docs/design/`. Se o design ainda não existir, use `design-system`; se faltar uma decisão que muda a jornada, esclareça-a enquanto prepara as partes independentes.
+Read the [design guide](../../../docs/design-workflow.md), the requirements or screen specification, and the design in `docs/design/`. Use `design-system` if there is no design yet. Clarify any decision that changes the journey while preparing the parts that can proceed independently.
 
-1. Identifique ator, objetivo, ação principal, informação necessária, entrada/saída e transições. Preencha o [roteiro](references/journey-template.md), distinguindo regra confirmada de hipótese e comportamento real de simulação.
-2. Antes da escolha de stack, use HTML/CSS/JavaScript local a partir do [template de tela](templates/screen.html), sem framework, CDN, fonte remota ou instalação. Depois da escolha, use a stack definida quando a integração fizer parte do escopo autorizado.
-3. Salve em `docs/FXX-slug/prototype/` junto da feature. Sem feature definida, use `docs/design/prototypes/<slug>/`. Ajuste links relativos para `tokens.css` e `components.css` canônicos; preserve referências compartilhadas, sem copiar valores de tokens para a tela.
-4. Adapte hierarquia, navegação, conteúdo e composição ao briefing. Torne as ações centrais navegáveis com estados de carregamento, vazio, erro, sucesso, validação e indisponibilidade pertinentes. Use dados locais claramente simulados; não declare integração inexistente. Explique o que cada ação demonstra.
-5. Use `node scripts/design-system.mjs preview docs` para servir os arquivos locais e encerre ao terminar. Verifique com `playwright-cli` quando disponível: jornada principal, teclado, foco, diálogo quando houver, temas relevantes, texto longo e viewport estreito/amplo. Examine screenshots. Use `frontend-ui-design` para crítica; confira aderência a tokens e contratos de componentes. Recursos de navegador ausentes deixam verificação pendente e não impedem produzir os fontes locais.
-6. Entregue fontes editáveis, roteiro, limites da simulação e evidências junto da feature. Uma tela aprovada visualmente não conclui o contrato funcional do produto. Na passagem para implementação, ligue telas e estados aos componentes, tokens e critérios de aceite existentes.
+1. Identify the actor, goal, primary action, information needed, inputs, outputs, and transitions. Fill in the [journey outline](references/journey-template.md). Identify confirmed rules, assumptions, real behavior, and simulation boundaries.
+2. Before choosing a stack, use local HTML, CSS, and JavaScript from the [screen template](templates/screen.html). It works without a framework, CDN, remote font, or installation. Once a stack is chosen, use it when integration is part of the authorized scope.
+3. Save the prototype next to its feature in `docs/FXX-slug/prototype/`. Without a defined feature, use `docs/design/prototypes/<slug>/`. Adjust relative links to the canonical `tokens.css` and `components.css` rather than copying token values into screens.
+4. Adapt the hierarchy, navigation, content, and layout to the brief. Make the main actions navigable and demonstrate the relevant loading, empty, error, success, validation, and unavailable states. Label the local simulated data. Explain what each action demonstrates and identify any unimplemented integrations.
+5. Serve local files with `node scripts/design-system.mjs preview docs` and stop the preview when finished. With `playwright-cli` available, check the primary journey, keyboard, focus, dialogs, relevant themes, long text, and narrow and wide viewports. Inspect screenshots. Use `frontend-ui-design` to review the visuals, tokens, and component contracts. If browser tools are unavailable, deliver the local sources and record the pending checks.
+6. Deliver editable sources, the journey outline, simulation limits, and evidence next to the feature. When handing the design over for implementation, link screens and states to the existing components, tokens, and acceptance criteria. Functional acceptance requires separate execution against the product.
 
-O template é um ponto de partida editável, não um gerador automático de regras de negócio. Evite generalizar sua composição para todo produto. O consumo de uma ferramenta externa exige solicitação própria e sincronização com os tokens canônicos; nenhuma instalação externa é necessária para o fluxo local.
+The template provides an editable starting point. Derive business rules and composition from each product. External integrations require a request and token synchronization. The local workflow needs no external installation.

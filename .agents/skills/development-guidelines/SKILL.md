@@ -1,14 +1,14 @@
 ---
 name: development-guidelines
-description: Elaborar diretrizes de desenvolvimento para a linguagem e stack escolhidas do projeto usando procedimentos locais e documentação oficial atual.
+description: Write development guidelines for the project’s chosen language and technology stack using local procedures and current official documentation.
 ---
 
-# Diretrizes de desenvolvimento
+# Development guidelines
 
-Skill autocontida; a referência de geração está incluída neste diretório. Entrada: `$development-guidelines <linguagem> [--orm=...] [--web=...] [--testing=...]`.
+Use `$development-guidelines <language> [--orm=...] [--web=...] [--testing=...]`.
 
-Leia [guidelines-generate.md](references/upstream/commands/guidelines-generate.md) para parâmetros, categorias e estrutura. Use a linguagem/stack escolhida e documentação oficial atual dos componentes relevantes; resolva a biblioteca no Context7 quando disponível e confirme suas APIs.
+Read [guidelines-generate.md](references/upstream/commands/guidelines-generate.md) for parameters, categories and structure. Use the selected stack and current official documentation for its components. Where Context7 is available, resolve the library and confirm its APIs.
 
-Execute na sessão atual com as ferramentas do Codex. Preserve escolhas do projeto. Defaults sugeridos, regras, formatos e exemplos da referência são candidatos a adaptar, não decisões aprovadas do projeto. Dimensione a extensão pelo uso real, sem impor uma contagem de linhas ou exemplos como critério de qualidade.
+Work in the current Codex session. Preserve the project's choices. Adapt the suggested defaults, rules, formats and examples to actual project needs. Let usage determine the detail required.
 
-Produza o documento no destino solicitado, ou `docs/development-guidelines.md`. Cite fontes, diferencie regras existentes de propostas novas e verifique os exemplos. A geração de diretrizes não altera automaticamente `AGENTS.md`, ferramentas ou dependências do projeto.
+Write to the requested destination or `docs/development-guidelines.md`. Cite sources, distinguish existing rules from proposals and verify the examples. The scope of generation is the guidelines document. Changes to `AGENTS.md`, tooling or dependencies require a separate request.

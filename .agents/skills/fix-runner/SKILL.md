@@ -1,16 +1,16 @@
 ---
 name: fix-runner
-description: Corrigir itens reprovados de uma avaliação de feature do projeto ou resolver conflitos de integração explicitamente solicitados.
+description: Fix failed feature evaluation items or resolve explicitly requested integration conflicts.
 ---
 
-# Correção dirigida
+# Make a targeted fix
 
-No modo de avaliação, receba o caminho do relatório, IDs dos itens reprovados e ciclo. No modo de conflito, receba o merge/rebase em andamento ou referência cuja integração foi solicitada. Não inicie um merge apenas porque há uma referência a PR.
+For an evaluation fix, obtain the report path, failed item IDs, and cycle number. For a conflict, identify the merge or rebase in progress or the reference the user asked to integrate. A PR reference alone does not authorize starting a merge.
 
-1. Leia `AGENTS.md`, a especificação, o contrato e a evidência original. Liste causa e efeito esperado para cada item antes de editar.
-2. Reproduza a falha na fronteira relevante. Para defeitos de comportamento, mantenha uma regressão significativa.
-3. Corrija apenas código, testes, fixtures, sementes ou configurações necessários. Use `clean-arch` no backend. Preserve contrato, spec, plano e histórico de relatórios.
-4. Execute testes e gates aplicáveis; registre os resultados. Falta de ferramenta/credencial não pode ser resolvida simulando sucesso.
-5. Entregue IDs tratados, alterações, resultados e pendências para nova avaliação canônica. Registre o ciclo na entrada correspondente do progresso; não declare `done`.
+1. Read `AGENTS.md`, the specification, contract, and original evidence. Identify the observed symptom and hypothesized cause for each item.
+2. For a behavioral defect, follow the [reproduction procedure](../verify-change/SKILL.md#when-does-the-defect-occur) and preserve the case that exposes the failure.
+3. If an earlier cycle addressed the same item, identify the assumption behind that attempt. Make an observation that would differ if the assumption were false and record what it rules out. Make the necessary fix and use `clean-arch` for backend work. Preserve the contract, specification, plan, and report history.
+4. Run applicable tests and gates and record the results. Report missing tools or credentials as blockers.
+5. Hand off the addressed IDs, changes, results, and outstanding items for another canonical evaluation. Record the cycle in the feature's progress entry. The evaluator owns `done`.
 
-Se commits fizerem parte da autorização atual, use um commit por ciclo, por exemplo `fix(F03): cycle 1 — address API-EXAMPLE-01`. Push, PR e integração seguem o escopo autorizado. Preserve conflitos/arquivos do usuário e relate quando a resolução exigir decisão de produto.
+If commits are authorized, create one per cycle, for example `fix(F03): cycle 1 — address API-EXAMPLE-01`. Push, PR, and integration must be within the authorized scope. Preserve the user's files and existing conflicts outside the requested resolution. Report any product decision needed to resolve a conflict.

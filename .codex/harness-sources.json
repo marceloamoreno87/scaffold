@@ -9,7 +9,35 @@
       "diagrams-generator": "1.0.0",
       "project-analizer": "1.0.0"
     },
+    "local_skill_names": {
+      "project-analizer": "project-analyzer"
+    },
     "repository": "https://github.com/devfullcycle/claude-mkt-place",
     "revision": "4a5aa4dd6f926a9346fddc450550896d44c94cad"
+  },
+  "pstack": {
+    "repository": "https://github.com/cursor/plugins",
+    "directory": "pstack",
+    "version": "0.15.46",
+    "revision": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+    "license": "MIT",
+    "references": [
+      "skills/poteto-mode/playbooks/bug-fix.md",
+      "skills/poteto-mode/playbooks/refactoring.md",
+      "skills/blast-radius/SKILL.md",
+      "skills/benchmark-checklist/SKILL.md",
+      "skills/principle-prove-it-works/SKILL.md",
+      "skills/interrogate/SKILL.md",
+      "skills/create-verification-skill/SKILL.md",
+      "skills/maintain-verification-skill/SKILL.md",
+      "skills/correct/SKILL.md",
+      "skills/how/SKILL.md",
+      "skills/why/SKILL.md",
+      "skills/architect/SKILL.md",
+      "skills/principle-sequence-verifiable-units/SKILL.md",
+      "skills/principle-attack-the-premise/SKILL.md",
+      "skills/poteto-mode/playbooks/eval.md",
+      "skills/poteto-mode/playbooks/visual-parity.md"
+    ]
   }
 }

@@ -1,25 +1,25 @@
-# Regras de design
+# Design guidelines
 
-## Tokens e temas
+## Tokens and themes
 
-Edite valores apenas em `tokens.json`. Use grupos de tokens base e aliases semânticos nos temas. O formato local usa `version: 1`, `defaultTheme`, `tokens` e `themes`. Chaves são kebab-case; referências usam `{grupo.nome}`. Todos os temas definem as mesmas chaves semânticas. O formato não declara compatibilidade automática com formatos de outras ferramentas.
+Edit values in `tokens.json`. Group base tokens and define semantic aliases in the themes. The local format uses `version: 1`, `defaultTheme`, `tokens`, and `themes`. Keys use kebab-case and references use `{group.name}`. Every theme defines the same semantic keys. Check compatibility explicitly when exchanging data with other tools.
 
-Gere `tokens.css` com `node scripts/design-system.mjs build docs/design` a partir da raiz do projeto. Ajuste o diretório se necessário. O CSS gerado é um artefato derivado; a edição manual será substituída. O comando verifica aliases, ciclos, colisões e consistência estrutural de temas. Validade visual, contraste e adequação ao produto exigem revisão no navegador.
+From the project root, generate `tokens.css` with `node scripts/design-system.mjs build docs/design`. Adjust the directory to suit your project. Regenerating the CSS replaces manual edits. The compiler checks aliases, cycles, naming collisions, and theme structure. Review visual quality, contrast, and suitability in the browser.
 
-Catálogo, protótipos e aplicação consomem a mesma fonte. Na stack escolhida, use CSS variables ou gere um adaptador local a partir deste JSON. Registre o comando e valide equivalência. Bibliotecas devem receber os tokens existentes, sem introduzir outra paleta canônica.
+The catalog, prototypes, and application share one source. Consume CSS variables or generate a local adapter from the JSON for the selected stack. Record its command and verify equivalence. Configure libraries to use the existing tokens and palette.
 
-## Composição
+## Layout
 
-Defina hierarquia, espaçamento, densidade, largura de leitura, alinhamento e navegação a partir das jornadas. Use tokens nos valores visuais; exceções precisam de motivo. Dimensões estruturais como `100%` e `1fr` podem permanecer no layout. Fontes do sistema são a base disponível; fontes ou imagens específicas precisam de arquivos locais e licença apropriada.
+Define hierarchy, spacing, density, line length, alignment, and navigation around the user journeys. Use tokens for visual values and document exceptions. Structural dimensions such as `100%` and `1fr` can stay in the layout. System fonts are available by default. Custom fonts and images require local files and appropriate licenses.
 
-## Responsividade
+## Responsive behavior
 
-Escolha mudanças de layout conforme o conteúdo deixa de caber. Verifique viewport estreito e amplo, textos longos, zoom e orientação quando relevante. Registre os tamanhos efetivamente observados na revisão. A ordem de leitura e as ações devem continuar acessíveis.
+Change the layout where content stops fitting. Check narrow and wide viewports, long text, zoom, and orientation where relevant. Record the actual sizes reviewed. Preserve reading order and access to actions.
 
-## Interação e acessibilidade
+## Interaction and accessibility
 
-Use elementos semânticos, labels associados, foco visível e teclado. Declare estados de erro, carregamento, vazio e sucesso; comunique estados por texto, além da cor. Respeite redução de movimento e mantenha controles utilizáveis por toque. Meça contraste para os pares reais de texto/fundo de cada tema e registre método e resultado; aparência ou compilação não demonstram conformidade.
+Use semantic elements, associated labels, visible focus, and keyboard support. Define error, loading, empty, and success states and communicate them in text as well as color. Respect reduced-motion preferences and provide usable touch targets. Measure contrast for the actual foreground and background pairs in each theme and document the method and results.
 
-## Evolução
+## Updating the system
 
-Uma alteração de tokens exige regeneração e revisão das telas afetadas nos temas relevantes. Diferencie proposta, protótipo demonstrável e componente implementado. Integrações externas, quando solicitadas, importam/exportam estes tokens com verificação de divergências.
+Regenerate styles after token changes and review the affected screens in each relevant theme. Distinguish a proposal, a working prototype, and an implemented component. When an external integration is requested, verify that its token import or export preserves the source values.

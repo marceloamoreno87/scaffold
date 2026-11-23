@@ -1,15 +1,15 @@
 ---
 name: implement-feature
-description: Implementar uma feature já especificada do projeto seguindo spec.md, plan.md e contract.md, preparando os artefatos necessários à avaliação.
+description: Implement a specified project feature from spec.md, plan.md, and contract.md, and prepare the artifacts needed for evaluation.
 ---
 
-# Implementar uma etapa
+# Implement a feature
 
-1. Resolva `docs/FXX-slug/` e leia PRD, `spec.md`, `plan.md`, `contract.md`, `AGENTS.md` e progresso. Se documentos essenciais faltarem, informe exatamente quais; não invente o escopo.
-2. Confira dependências concluídas, estado do Git e trabalho do usuário. Preserve alterações existentes. Se isolamento for necessário, reutilize uma worktree adequada; não misture features.
-3. Execute as fases autorizadas na ordem do plano. Carregue `clean-arch` para backend e `playwright-cli` para navegação. Na fundação, gere scaffolding em pasta temporária e integre seletivamente, preservando o harness e suas instruções. Para interfaces, consuma os tokens e contratos locais em `docs/design/` e os protótipos da feature. Use bibliotecas da stack definida; preserve uma fonte de tokens e registre diferenças entre simulação e comportamento implementado.
-4. Crie também migrations, fixtures, sementes e configurações declaradas em Prerequisites. Segredos são referências a variáveis de ambiente. Atualize apenas a entrada desta feature para `implementing` durante a execução.
-5. Verifique cada fase com os testes e gates aplicáveis. Reproduza defeitos antes de corrigi-los. Respeite o escopo pedido de commits; registre mudanças e resultados por fase mesmo quando não houver commit autorizado.
-6. Ao terminar, execute as verificações finais e escreva `impl-report.md` com arquivos alterados, fases, pré-requisitos produzidos, comandos/resultados e pendências por item do contrato. Atualize para `implemented` quando o trabalho estiver pronto para avaliação; em falha terminal use `fail` com motivo.
+1. Locate `docs/FXX-slug/` and read the PRD, `spec.md`, `plan.md`, `contract.md`, `AGENTS.md`, and current progress. Identify any missing essential documents and avoid inventing scope.
+2. Check completed dependencies, Git status, and existing user work. Preserve local changes. If isolation is needed, reuse a suitable worktree and keep features separate.
+3. Execute authorized phases in plan order. Load `clean-arch` for backend changes and `playwright-cli` for browser navigation. For a foundation, generate scaffolding in a temporary directory and integrate selectively to preserve the harness and its instructions. For UI work, use the local tokens and component contracts in `docs/design/` and the feature prototypes. Use libraries from the chosen stack, keep a single token source, and record differences between simulated and implemented behavior.
+4. Create the migrations, fixtures, seeds, and configuration declared in Prerequisites. Refer to secrets by environment variable name. During execution set only this feature's entry to `implementing`.
+5. Verify each phase with the applicable tests and gates. For defects, compatibility, or performance, follow the corresponding [verification procedure](../verify-change/SKILL.md) and collect before-and-after evidence. Record changes and results per phase within the authorized commit scope.
+6. At completion, run final checks and write `impl-report.md` with changed files, phases, prerequisites produced, commands, results, and outstanding issues per contract item. Set the status to `implemented` when the work is ready for evaluation. On terminal failure, use `fail` and record the reason.
 
-`implemented` indica prontidão preliminar. O veredito `done` pertence à avaliação completa do contrato. Preserve spec/plano/contrato; uma alteração de requisito precisa ficar explícita e refletir a instrução atual do usuário.
+The `implemented` status signals preliminary readiness. A complete contract evaluation owns the `done` verdict. Preserve the specification, plan, and contract. Make any requirement change explicit and ground it in the user's current instructions.

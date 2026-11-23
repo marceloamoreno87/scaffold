@@ -1,19 +1,19 @@
 ---
 name: evaluator
-description: Avaliar uma feature do projeto contra contract.md com evidências por item, projeção dos critérios de aceite e relatório persistido.
+description: Evaluate a project feature against contract.md, record evidence for each item, derive acceptance criterion verdicts, and save the report.
 ---
 
-# Avaliação por contrato
+# Evaluate a feature against its contract
 
-Leia a feature, seu contrato e `AGENTS.md`. O avaliador escreve somente seu relatório, evidências de execução e a entrada da feature em `docs/prd_progress.json`; correções de implementação pertencem a `fix-runner`.
+Read the feature, its contract, and `AGENTS.md`. The evaluator writes only its report, execution evidence, and the feature's entry in `docs/prd_progress.json`. Implementation fixes belong to `fix-runner`.
 
-1. Resolva ambiente, migrations, seeds, drivers e comandos a partir de Prerequisites, documentos do projeto, spec e código. Use os scripts de ambiente. Para dados mutáveis, prepare ambiente descartável com marcador de propriedade e identificação desta execução.
-2. Valide cada pré-requisito. Reutilize arquivos e fixtures existentes; não os altere para tornar a avaliação aprovada. Recursos externos indisponíveis geram evidência de bloqueio.
-3. Execute os quality gates do contrato e o runner de backend quando aplicável. Registre comandos e códigos de saída. Se um gate falhar, marque os itens restantes bloqueados e ainda produza relatório.
-4. Exercite itens em ordem Service → HTTP API → CLI → Worker → Event → UI → E2E, mantendo a ordem dentro de cada superfície. Use [assertion-patterns.md](references/assertion-patterns.md) para traduzir cada `then` em verificações. Registre interpretação quando necessária.
-5. Para UI/E2E, use `playwright-cli`; capture e examine o estado aberto de menus, diálogos e overlays antes do próximo clique. Confira carregamento real de mídia, visibilidade, clipping e sobreposição. Quando relevante, teste a instância perto da borda da tela. Use `frontend-ui-design` para critérios visuais solicitados.
-6. Atribua `PASS`, `FAIL`, `BLOCKED`, `MANUAL` ou `SKIPPED` a cada item, com esperado/observado e referência à evidência. Itens subjetivos sem critério observável ficam `MANUAL`. Um erro HTTP é resultado real; falha de transporte admite uma repetição. Três falhas de transporte consecutivas da mesma classe admitem um reinício do serviço desta execução; se não recuperar, aborte os itens restantes como bloqueados.
-7. Projete cada AC pelo Coverage Manifest: todos os itens PASS = verificado; qualquer FAIL = falhou; BLOCKED/MANUAL/SKIPPED sem FAIL = indeterminado. Somente avaliação completa, sem pendências e com gates aprovados resulta em `clean` e status `done`.
-8. Grave `eval-report-<timestamp-UTC>.md` conforme [report-template.md](references/report-template.md). Atualize apenas o progresso desta feature conforme [o protocolo](../../../docs/harness.md#progresso). Limpe apenas processos/dados criados e identificados nesta execução. `keep env` preserva o ambiente e registra o comando de limpeza sem revelar credenciais.
+1. Determine the environment, migrations, seeds, drivers, and commands from Prerequisites, project documents, the specification, and the code. Use the environment scripts. For mutable data, prepare a disposable environment with an ownership marker identifying this run.
+2. Verify each prerequisite. Reuse existing files and fixtures. Preserve them during evaluation. Record unavailable external resources as evidence of a blocker.
+3. Run the contract's quality gates and the backend gate runner when applicable. Record commands and exit codes. If a gate fails, mark the remaining items blocked and still produce a report.
+4. Exercise items in Service → HTTP API → CLI → Worker → Event → UI → E2E order, preserving the order within each surface. Use [assertion patterns](references/assertion-patterns.md) to translate each `then` into checks. Record any interpretation required.
+5. For UI/E2E, use `playwright-cli`. Capture and inspect menus, dialogs, and overlays in their open state before the next click. Check actual media loading, visibility, clipping, and overlap. Where relevant, test the element near the screen edge. Use `frontend-ui-design` for requested visual criteria.
+6. Assign each item `PASS`, `FAIL`, `BLOCKED`, `MANUAL`, or `SKIPPED`, with the expected and observed results and a reference to the evidence. Subjective items without observable criteria are `MANUAL`. Treat an HTTP error as an observed result. A transport failure permits one retry. After three consecutive transport failures of the same class, you may restart the service belonging to this run once. If it fails to recover, mark the remaining items blocked and abort.
+7. Derive each acceptance criterion's verdict from its items in the Coverage Manifest. If all pass, the criterion is verified. Any failure makes it failed. A blocked, manual, or skipped item with no failures makes it undetermined. A complete evaluation with all gates passed and no outstanding items yields `clean` and status `done`.
+8. Save `eval-report-<UTC-timestamp>.md` using the [report template](references/report-template.md). Update only this feature's progress according to the [progress protocol](../../../docs/harness.md#progress). Clean up only processes and data created and identified in this run. With `keep env`, preserve the environment and record the cleanup command without exposing credentials.
 
-Filtros: `only <surface|ITEM-ID>`, `skip <surface>`, `only failed-last-run`, `pause on first failure`. Itens não executados ficam SKIPPED/BLOCKED; uma avaliação parcial não conclui a feature. Preservam-se relatórios anteriores e todos os contratos.
+Supported filters include `only <surface|ITEM-ID>`, `skip <surface>`, `only failed-last-run`, and `pause on first failure`. Mark unexecuted items SKIPPED or BLOCKED. A partial evaluation leaves the feature open. Preserve previous reports and all contracts.

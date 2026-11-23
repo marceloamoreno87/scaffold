@@ -1,13 +1,13 @@
-# Identificar decisões arquiteturais
+# Identify architectural decisions
 
-Entrada: `$adrs-management identify [MODULE...] [--output-dir=PATH] [--adrs-dir=PATH]`.
+Use `$adrs-management identify [MODULE...] [--output-dir=PATH] [--adrs-dir=PATH]`.
 
-- `--output-dir`: padrão `docs/adrs`.
-- `--adrs-dir`: ADRs existentes; padrão `{output-dir}/generated`.
-- Sem módulos, apresente os IDs de `mapping.md` e solicite o escopo.
+- `--output-dir` defaults to `docs/adrs`.
+- `--adrs-dir` points to existing ADRs and defaults to `{output-dir}/generated`.
+- When no modules are specified, show the IDs from `mapping.md` and ask which to examine.
 
-Leia `{output-dir}/mapping.md` e [adr-analyzer](../agents/adr-analyzer.md), Phase 2. Se o mapa estiver ausente, execute primeiro o mapeamento. Analise os módulos selecionados sequencialmente, aplicando os filtros e a pontuação do procedimento. Confira decisões existentes para evitar duplicação; use histórico Git como contexto quando disponível.
+Read `{output-dir}/mapping.md` and Phase 2 of [adr-analyzer](../agents/adr-analyzer.md). If the map is missing, generate it first. Analyze the selected modules sequentially using the procedure's filters and scoring rules. Check existing records for duplicates and use Git history when available.
 
-Produza arquivos sem numeração em `{output-dir}/potential-adrs/must-document/{MODULE}/` (pontuação ≥100) ou `consider/{MODULE}/` (75–99). Descarte candidatos abaixo do limiar e atualize o índice sem apagar resultados de outros módulos. Identificação produz candidatos; diferencie evidências observadas e decisões ainda propostas.
+Write unnumbered files to `{output-dir}/potential-adrs/must-document/{MODULE}/` for scores of at least 100, or `consider/{MODULE}/` for scores of 75–99. Discard candidates below the threshold and update the index while preserving results from other modules. Distinguish observed evidence from proposed decisions.
 
-Informe módulos analisados, candidatos, caminhos e limitações. Paralelismo depende de autorização no pedido atual e exige consolidação serial do índice compartilhado.
+Report the modules analyzed, candidates, paths and limitations. Parallel execution requires authorization in the current request. Consolidate the shared index sequentially.

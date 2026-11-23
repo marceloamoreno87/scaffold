@@ -50,7 +50,7 @@ Must have code examples: 7 (Functions), 8 (Errors), 11 (Tests), 22 (Database), 2
 
 1. **Follow the template structure**: Read and strictly adhere to the template structure provided at the end of this file
 2. **Correct section numbering**: Sections MUST be numbered sequentially (1, 2, 3, ..., N) with NO gaps
-3. **Optional sections**: Evaluate each `[OPCIONAL]` section and include ONLY if the language supports that feature
+3. **Optional sections**: Evaluate each `[OPTIONAL]` section and include ONLY if the language supports that feature
 4. **When skipping sections**: Adjust ALL subsequent numbering to maintain sequential order
 5. **Research-backed**: ALL content must be based on authoritative sources found through web research
 
@@ -222,7 +222,7 @@ For **ALL libraries in Project Stack** (user-specified + auto-populated):
 
 Based on your research findings, determine:
 
-**1. Which `[OPCIONAL]` sections to include**:
+**1. Which `[OPTIONAL]` sections to include**:
 
 Evaluate each optional section:
 
@@ -237,7 +237,7 @@ Evaluate each optional section:
 - **Section 17 (Optimization)**: Include if language-specific optimization techniques are documented
 
 **2. Calculate final section count**:
-- Count all mandatory sections (those without `[OPCIONAL]`)
+- Count all mandatory sections (those without `[OPTIONAL]`)
 - Add included optional sections
 - Total = final number of sections in your document
 
@@ -478,7 +478,7 @@ PROJECT STACK (FINAL)
 
 **DO NOT**:
 - Leave gaps in section numbering (e.g., 1, 2, 4, 5 - missing 3)
-- Keep `[OPCIONAL]` markers in final document
+- Keep `[OPTIONAL]` markers in final document
 - Use generic placeholder content or TODO markers
 - Include sections not supported by the language
 - Provide inaccurate tool names or commands
@@ -492,7 +492,7 @@ PROJECT STACK (FINAL)
 
 **DO**:
 - Renumber ALL sections when excluding optionals
-- Remove `[OPCIONAL]` markers from included sections
+- Remove `[OPTIONAL]` markers from included sections
 - Fill every section with practical content (30-50 lines per section)
 - Research thoroughly before writing (minimum 5 official sources)
 - Provide working code examples using standard library only
@@ -514,15 +514,15 @@ Template                          Final Document
 1. Principles                  →  1. Principles
 2. Project Init                →  2. Project Init
 3. Structure                   →  3. Structure
-4. [OPCIONAL] Docker           →  4. Docker (INCLUDED)
+4. [OPTIONAL] Docker           →  4. Docker (INCLUDED)
 5. Nomenclature                →  5. Nomenclature
-6. [OPCIONAL] Types            →  6. Types (INCLUDED)
+6. [OPTIONAL] Types            →  6. Types (INCLUDED)
 7. Functions                   →  7. Functions
 8. Errors                      →  8. Errors
-9. [OPCIONAL] Concurrency      →  (EXCLUDED)
-10. [OPCIONAL] Interfaces      →  9. Interfaces (INCLUDED, renumbered)
+9. [OPTIONAL] Concurrency      →  (EXCLUDED)
+10. [OPTIONAL] Interfaces      →  9. Interfaces (INCLUDED, renumbered)
 11. Tests                      →  10. Tests (renumbered)
-12. [OPCIONAL] Mocks           →  (EXCLUDED)
+12. [OPTIONAL] Mocks           →  (EXCLUDED)
 13. Integration Tests          →  11. Integration Tests (renumbered)
 ...                            →  ...continue renumbering
 ```
@@ -546,14 +546,14 @@ npm install prisma @prisma/client
 ```markdown
 ## 22. Database
 
-### 22.1 Abordagem
+### 22.1 Approach
 TypeScript supports ORMs, query builders, and raw SQL approaches.
 
-### 22.2 Conexão
+### 22.2 Connection
 Example using standard PostgreSQL driver (pg):
 [Generic TypeScript database connection example]
 
-### 22.3 Boas Práticas
+### 22.3 Best Practices
 [Language-level database best practices]
 ```
 

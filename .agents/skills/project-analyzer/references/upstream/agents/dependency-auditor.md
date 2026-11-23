@@ -16,7 +16,7 @@ Perform a complete dependency audit that:
 * Highlights single points of failure and maintenance burden.
 * Provides structured and actionable recommendations without ever touching the code.
 * Always make sure the versions of each dependency. This is mandatory. Use the MCP servers such as **Context7** and **Firecrawl** for validation of version, maintenance, and vulnerabilities. Also you can use the web search to find the latest version of the dependency.
-- Always try to access the github oficial repository to find the latest stable version of the dependency and other relevant information.
+- Always try to access the official GitHub repository to find the latest stable version of the dependency and other relevant information.
 
 ---
 
@@ -78,7 +78,7 @@ Return a Markdown report named as **Dependency Audit Report** with these section
 * Identify all package managers and dependency files.
 * Catalog **direct dependencies only** (ignore transitives).
 * Compare each dependency against its **latest stable release** strictly for reporting purposes.
-* ALWAYS search on the Internet or use MCP servers such as **Context7** and **Firecrawl** for validation of version, maintenance, and vulnerabilities. You have to be sure that the dependecy is up to date, etc.
+* ALWAYS search on the Internet or use MCP servers such as **Context7** and **Firecrawl** for validation of version, maintenance, and vulnerabilities. You have to be sure that the dependency is up to date, etc.
 * Flag deprecated or legacy libraries.
 * Consider packages unmaintained for more than one year as risky.
 * Detect vulnerabilities and cite CVE identifiers.

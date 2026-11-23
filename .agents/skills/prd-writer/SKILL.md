@@ -1,17 +1,17 @@
 ---
 name: prd-writer
-description: Criar ou revisar o PRD do projeto, definir etapas, critérios de aceite, dependências e ondas de execução com IDs estáveis.
+description: Create or revise the project PRD and define features, acceptance criteria, dependencies, and execution waves with stable IDs.
 ---
 
-# PRD do projeto
+# Write the project PRD
 
-Use os requisitos fornecidos pelo usuário e os arquivos canônicos do projeto.
+Use the requirements supplied by the user and the project's canonical files.
 
-1. Leia `AGENTS.md`, o PRD existente e `docs/prd_progress.json`, quando houver. Identifique decisões tomadas e lacunas que alteram o escopo.
-2. Esclareça as lacunas relevantes com perguntas curtas, uma decisão por vez. Quando o usuário estiver definindo etapas progressivamente, registre apenas o que foi definido. Identifique hipóteses; não invente metas numéricas ou decisões de negócio.
-3. Use [o formato e o schema de progresso](references/prd-format.md) para produzir `docs/PRD.md`: resumo executivo, problema/oportunidade, público, objetivos, histórias, funcionalidades, fora de escopo, grafo de dependências e critérios de aceite. Escreva no idioma solicitado pelo usuário.
-4. Mantenha IDs `F01`, `F02` etc. estáveis. Cada feature deve aparecer nas histórias, funcionalidades, tabela de dependências e critérios de aceite. Documente entradas/saídas entre features e aceite de integração.
-5. Valide que as dependências existem, formam um DAG e aparecem antes da feature dependente. A onda é `1 + max(onda das dependências)`, ou 1 sem dependências. Marque as fundações que compartilham arquivos para execução sequencial.
-6. Atualize `docs/prd_progress.json` preservando histórico, timestamps e IDs existentes. Novas features começam `pending`, sem ciclos, relatórios ou conclusão. Features retiradas ficam `removed`; não renumere features antigas.
+1. Read `AGENTS.md`, the existing PRD, and `docs/prd_progress.json` when present. Identify settled decisions and gaps that affect scope.
+2. Clarify material gaps with short questions, one decision at a time. When the user defines features incrementally, record only what has been defined. Identify assumptions and leave unsupported numeric targets and business decisions open.
+3. Use the [PRD format and progress schema](references/prd-format.md) to write `docs/PRD.md`. Include an executive summary, problem and opportunity, audience, objectives, stories, features, exclusions, dependency graph, and acceptance criteria. Write the PRD in English unless the user explicitly requests another language.
+4. Keep IDs such as `F01` and `F02` stable. Each feature must appear in the stories, feature descriptions, dependency table, and acceptance criteria. Document inputs and outputs shared between features and the criteria for accepting their integration.
+5. Verify that dependencies exist, form a directed acyclic graph, and appear before the features that depend on them. A feature's wave is `1 + max(dependency waves)`, or 1 if it has no dependencies. Mark foundations that share files for sequential execution.
+6. Update `docs/prd_progress.json` while preserving history, timestamps, and existing IDs. New features start at `pending` with no cycles, reports, or completion date. Mark withdrawn features `removed` and preserve their original numbers.
 
-O trabalho está pronto quando o PRD representa os requisitos fornecidos e o progresso corresponde às features e dependências documentadas. A definição do PRD, por si só, não inicia implementação.
+The PRD is ready when it reflects the supplied requirements and the progress file matches the documented features and dependencies. Defining the PRD does not start implementation.

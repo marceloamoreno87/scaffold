@@ -1,94 +1,94 @@
-# Design systems e protótipos locais
+# Local design systems and prototypes
 
-O scaffold inclui um fluxo próprio para briefing, direção criativa, tokens, temas, catálogo, prototipação e revisão. Ele funciona com arquivos do repositório e preserva a escolha posterior da stack. Não exige skills instaladas de outros repositórios, serviços de design, MCPs, credenciais, npm ou CDN. Os comandos de geração usam Node.js; a inspeção visual usa um navegador local. Este fluxo não altera os requisitos atuais dos demais geradores de aplicação do harness.
+The scaffold provides a workflow for writing a brief, setting a visual direction, defining tokens and themes, building a component catalog, prototyping, and reviewing the result. The design files live in the repository and can be used before choosing an application stack. The generator uses Node.js and visual inspection uses a local browser. The workflow runs without external skills, design services, MCP servers, credentials, npm, or a CDN. Other application generators have their own prerequisites.
 
-## Começar
+## Get started
 
 ```text
-$design-system criar a linguagem visual a partir do briefing e das jornadas do produto
-$screen-prototype prototipar a jornada descrita em docs/F01-exemplo/spec.md
-$frontend-ui-design avaliar o protótipo e registrar problemas com evidências
+$design-system Create a visual language from the brief and the product journeys.
+$screen-prototype Prototype the journey described in docs/F01-example/spec.md.
+$frontend-ui-design Review the prototype and document each issue with evidence.
 ```
 
-Para preparar somente os arquivos de referência, sem definir a marca ou gerar uma aplicação:
+To prepare just the reference files before defining the brand or generating an application, run the following command.
 
 ```bash
 node scripts/design-system.mjs init docs/design
 ```
 
-Preencha o briefing e ajuste a direção visual, componentes e tokens. Depois de editar a fonte:
+Complete the brief and adjust the visual direction, components, and tokens. Rebuild the stylesheet after editing the source tokens.
 
 ```bash
 node scripts/design-system.mjs build docs/design
 ```
 
-Abra `docs/design/catalog.html` em um navegador para observar os componentes. Para uma prévia HTTP em loopback, inclusive no navegador de testes:
+Open `docs/design/catalog.html` in a browser to inspect the components. For a local HTTP preview, including in a test browser, run the preview command.
 
 ```bash
 node scripts/design-system.mjs preview docs
 ```
 
-O comando informa a URL com porta livre; encerre com Ctrl+C. Ele serve os arquivos locais em `docs/`, incluindo os protótipos. Os estilos, comportamentos e fontes de sistema estão locais; não há requisições a serviços externos. Para revisão automatizada, use `playwright-cli` instalado e registre evidências. Ferramenta indisponível deixa a revisão pendente; geração dos fontes e revisão visual são verificações diferentes.
+The command prints a loopback URL on an available port. Press Ctrl+C to stop it. It serves files from `docs/`, including prototypes. Styles, interaction code, and system fonts are local, so the preview makes no requests to external services. For automated review, use an installed `playwright-cli` and record evidence. If the tool is unavailable, report the visual review as pending even if source generation succeeded.
 
-`init` aceita apenas destino novo ou vazio. `build` preserva os demais documentos e só escreve CSS depois de validar a estrutura dos tokens. O kit inicial é demonstrativo; o design do produto será definido a partir do briefing. Não gere o diretório de design automaticamente em projetos sem interface.
+`init` accepts a new or empty destination. `build` validates the token structure before writing CSS and preserves other documents. Use the starter kit as a sample and develop the actual design from the product brief. Create a design directory only for a project with a UI.
 
-## Fluxo e fontes canônicas
+## Workflow and sources of truth
 
 ```mermaid
 flowchart TD
-    B["Briefing: produto, usuários e jornadas"] --> D["Direção criativa e regras"]
-    D --> M["MASTER.md e DESIGN.md"]
-    D --> T["tokens.json: fonte única"]
-    T --> C["tokens.css gerado e temas"]
-    C --> L["Catálogo local de componentes"]
-    C --> P["Protótipos navegáveis"]
-    C --> I["Implementação na stack escolhida"]
-    L --> R["Revisão visual, responsividade e acessibilidade"]
+    B["Brief, audience, and product journeys"] --> D["Visual direction and rules"]
+    D --> M["MASTER.md and DESIGN.md"]
+    D --> T["Source tokens in tokens.json"]
+    T --> C["Generated tokens.css and themes"]
+    C --> L["Local component catalog"]
+    C --> P["Interactive prototypes"]
+    C --> I["Implementation in the chosen stack"]
+    L --> R["Visual, responsive, and accessibility review"]
     P --> R
     I --> R
     R --> D
 ```
 
-| Artefato | Responsabilidade |
+| Artifact | Purpose |
 |---|---|
-| `docs/design/MASTER.md` | Briefing, direção criativa, escolhas, hipóteses e pendências |
-| `docs/design/DESIGN.md` | Regras de composição, interação, responsividade e consumo dos tokens |
-| `docs/design/tokens.json` | Única fonte editável dos valores, aliases e temas |
-| `docs/design/tokens.css` | Representação gerada em CSS variables |
-| `docs/design/COMPONENTS.md` | Contratos, anatomia, variantes, estados e critérios dos componentes |
-| `docs/design/components.css` e `catalog.html` | Estilos compartilhados e catálogo interativo local |
-| `docs/FXX-slug/prototype/` | Telas, roteiro, dados simulados, limites e evidências da feature |
+| `docs/design/MASTER.md` | Brief, visual direction, decisions, assumptions, and open questions |
+| `docs/design/DESIGN.md` | Layout, interaction, responsiveness, and token usage rules |
+| `docs/design/tokens.json` | Authoritative editable source of values, aliases, and themes |
+| `docs/design/tokens.css` | Generated CSS custom properties |
+| `docs/design/COMPONENTS.md` | Component contracts, anatomy, variants, states, and acceptance criteria |
+| `docs/design/components.css` and `catalog.html` | Shared styles and a local interactive catalog |
+| `docs/FXX-slug/prototype/` | Feature screens, walkthrough, mock data, limitations, and evidence |
 
-Sem feature definida, use `docs/design/prototypes/<slug>/`. Ajuste os links relativos dos protótipos para consumir os mesmos estilos e tokens. A implementação pode usar adaptadores para outro formato, gerados da fonte canônica; documente a transformação e verifique equivalência. Valores duplicados em ferramentas ou telas não passam a ser fontes alternativas.
+Until a feature is defined, use `docs/design/prototypes/<slug>/`. Adjust relative links so prototypes consume the shared styles and tokens. An implementation may generate another representation from the canonical source. Document the transformation and verify equivalence. Keep the source of truth in the repository when using copies of values in tools or screens.
 
-O compilador verifica nomes, aliases ausentes, ciclos, colisões de nomes CSS e cobertura das chaves de temas. Ele não mede contraste, não valida toda a gramática CSS e não certifica acessibilidade. O formato JSON é local ao scaffold; integrações com formatos de outras ferramentas exigem conversão explícita.
+The compiler checks names, missing aliases, cycles, CSS name collisions, and theme key coverage. Contrast, full CSS syntax, and accessibility require additional checks. The JSON format is specific to the scaffold. Use an explicit conversion when integrating tools with a different token format.
 
-## Combinações por objetivo
+## Choose a workflow by objective
 
-As combinações externas abaixo foram fornecidas como referências de organização do trabalho. As skills e templates próprios deste scaffold cobrem o fluxo local, sem instalar ou reproduzir integralmente esses produtos.
+The external combinations below served as workflow references. The scaffold's local skills and templates cover the corresponding activities independently of those products.
 
-| Objetivo | Combinação de referência fornecida | Caminho autocontido |
+| Objective | Reference combination | Repository-local workflow |
 |---|---|---|
-| Criar design systems diretamente em código | UI UX Pro Max + shadcn/ui + Storybook | `design-system`, tokens, contratos e catálogo HTML local |
-| Gerar protótipos web rapidamente com IA | Stitch Skills + UI UX Pro Max | `design-system` + `screen-prototype` com arquivos editáveis |
-| Criar componentes visuais editáveis | Penpot AI Kit ou Figma MCP | HTML/CSS e componentes locais editáveis; uso de editor visual depende de integração escolhida |
-| Criar interfaces visualmente diferenciadas | Frontend Design + Impeccable | Direção criativa a partir do briefing + `frontend-ui-design` com crítica e evidências |
-| Criar um SaaS completo com consistência | UI UX Pro Max + Frontend Design + shadcn/ui + 21st.dev + Impeccable + Storybook | Design system compartilhado, jornadas prototipadas, componentes e implementação/avaliação por contrato |
+| Develop a design system directly in code | UI UX Pro Max + shadcn/ui + Storybook | `design-system`, tokens, contracts, and the local HTML catalog |
+| Rapidly prototype a web UI with AI | Stitch Skills + UI UX Pro Max | `design-system` and `screen-prototype` with editable files |
+| Create editable visual components | Penpot AI Kit or Figma MCP | Editable local HTML, CSS, and components. A visual editor requires a chosen integration. |
+| Create a distinctive UI | Frontend Design + Impeccable | Product-specific visual direction from the brief and an evidence-based `frontend-ui-design` review |
+| Build a consistent SaaS product | UI UX Pro Max + Frontend Design + shadcn/ui + 21st.dev + Impeccable + Storybook | Shared design system, prototyped journeys, components, implementation, and contract evaluation |
 
-## Responsabilidades locais
+## Design responsibilities
 
-- **Inteligência de design:** relacionar público, contexto, densidade, tipografia, cor, conteúdo e interação às jornadas; documentar os motivos.
-- **Direção criativa:** escolher composição e linguagem visual específicas para o produto, usando referências fornecidas e evitando repetir um template como identidade universal.
-- **Prototipação:** demonstrar a tarefa principal e estados pertinentes com dados simulados identificados. Ações apresentadas como funcionais precisam demonstrar sua transição.
-- **Catálogo:** expor componentes, variantes e estados, incluindo teclado, foco, validação, desabilitado, mensagens e diálogo quando aplicáveis.
-- **Crítica e refinamento:** revisar aderência aos tokens, hierarquia, contraste medido, responsividade, textos longos, zoom, movimento reduzido e acessibilidade de interação. Separar achado confirmado de hipótese e registrar evidências.
+- **Design rationale.** Relate audience, context, density, typography, color, content, and interaction to each journey. Record the reasons for the choices.
+- **Visual direction.** Use the supplied references to choose a composition and visual language specific to the product.
+- **Prototyping.** Demonstrate the main task and relevant states with clearly identified mock data. Show the transition for every action presented as functional.
+- **Catalog.** Expose component variants and states, including keyboard interaction, focus, validation, disabled controls, messages, and dialogs where applicable.
+- **Review and refinement.** Check token usage, hierarchy, measured contrast, responsive layout, long text, zoom, reduced motion, and accessible interaction. Distinguish confirmed findings from hypotheses and record evidence.
 
-## Após escolher a stack
+## After choosing the stack
 
-Adapte os tokens e os contratos à tecnologia definida. shadcn/ui e a combinação React citada são opções associadas a uma escolha específica; a prototipação local não determina o framework da aplicação. Storybook ou outra ferramenta de catálogo pode ser incorporada depois, com histórias e testes para os estados definidos. A adoção dessas ferramentas é uma decisão própria da fundação.
+Adapt tokens and contracts to the selected technology. The React and shadcn/ui combination is one possible choice. Local prototyping keeps the application framework open. Storybook or another catalog tool can be introduced with stories and tests for the defined states. Choose those tools during the foundation milestone.
 
-O scaffold não executa os comandos de instalação global, `npx skills add`, instalação do Impeccable, configuração pessoal de MCP ou conexão ao Stitch/Figma/Penpot. Se uma integração externa for solicitada, preserve os tokens canônicos, identifique a direção de sincronização, confira divergências e mantenha os artefatos locais utilizáveis. Credenciais ficam no ambiente.
+The scaffold leaves global installations, `npx skills add`, Impeccable installation, personal MCP configuration, and Stitch/Figma/Penpot connections to the operator. When an external integration is requested, preserve the canonical tokens, document the synchronization direction, check for drift, and keep local artifacts usable. Store credentials in the environment.
 
-## Evidências de entrega
+## Delivery evidence
 
-A entrega registra caminhos, direção definida, tokens e temas usados, telas e estados demonstrados, limites dos mocks e verificações efetivamente realizadas. Reveja no navegador em tamanhos estreito e amplo e nos temas adotados. Guarde screenshots e roteiro junto da feature. Uma avaliação estética não substitui o contrato funcional; pendências de interação, contraste ou integração continuam explícitas.
+Record the paths, design direction, tokens and themes, demonstrated screens and states, limits of the mocks, and checks actually performed. Review the UI in narrow and wide viewports and in the supported themes. Store screenshots and the walkthrough alongside the feature. Assess the functional contract separately and list outstanding interaction, contrast, or integration issues.

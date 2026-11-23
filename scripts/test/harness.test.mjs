@@ -82,9 +82,60 @@ test('a copied scaffold validates with an empty profile and no plugin or downloa
   const copy = portableHarness(t);
   const result = runPortableSetup(copy);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /16 skills/);
+  assert.ok(existsSync(join(copy.root, '.agents/skills/verify-change/SKILL.md')));
   assert.equal(existsSync(copy.marker), false);
   assert.deepEqual(readdirSync(copy.profile), []);
+});
+
+test('setup checks the evaluation behind a completed feature in the copied scaffold', (t) => {
+  const copy = portableHarness(t);
+  const directory = 'docs/F01-export';
+  const filename = 'eval-report-2026-05-02T14-30-00Z.md';
+  const reportPath = join(directory, filename);
+  mkdirSync(join(copy.root, directory));
+  const feature = {
+    status: 'done', cycles: 0, dependencies: [],
+    completed_at: '2026-05-02T14:30:00Z', failure_reason: null, report_path: reportPath,
+  };
+  function saveProgress(overrides = {}) {
+    writeFileSync(join(copy.root, 'docs/prd_progress.json'), JSON.stringify({
+      schema_version: 1, prd_path: 'docs/PRD.md', generated_at: feature.completed_at,
+      features: { F01: { ...feature, ...overrides } },
+    }));
+  }
+  function checkFailure(pattern) {
+    const result = runPortableSetup(copy);
+    assert.notEqual(result.status, 0, result.stdout);
+    assert.match(result.stderr, pattern);
+  }
+  const report = [
+    '# Eval Report — F01 Export', '', '**Status:** `clean`',
+    '**Items:** `1` PASS · `0` FAIL · `0` BLOCKED · `0` MANUAL · `0` SKIPPED (out of `1`)',
+    '**ACs:** `1` ✓ verified · `0` ✗ failed · `0` ⊘ undetermined (out of `1`)', '',
+    '---', '', '## Items', '', '#### `CLI-EXPORT-01`', '**Verdict:** PASS',
+  ].join('\n');
+  const reportFile = join(copy.root, reportPath);
+  saveProgress();
+  checkFailure(/eval-report/);
+  writeFileSync(reportFile, report.replace('# Eval Report — F01', '# Eval Report — F02'));
+  checkFailure(/F01.*title/);
+  writeFileSync(reportFile, report.replace('`clean`', '`pending`') + '\n**Status:** `clean`\n');
+  checkFailure(/F01.*clean/);
+  writeFileSync(reportFile, report.replace('`1` PASS', '`0` PASS').replace('`0` MANUAL', '`1` MANUAL'));
+  checkFailure(/F01.*Items/);
+  writeFileSync(reportFile, report.replace('`1` ✓ verified', '`0` ✓ verified'));
+  checkFailure(/F01.*ACs/);
+  writeFileSync(reportFile, report);
+  saveProgress({ report_path: join('docs/F02-other', filename) });
+  checkFailure(/F01.*report_path/);
+  saveProgress({ completed_at: null });
+  checkFailure(/F01.*completed_at/);
+  saveProgress({ failure_reason: 'export pending' });
+  checkFailure(/F01.*failure_reason/);
+  saveProgress();
+  const valid = runPortableSetup(copy);
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(existsSync(copy.marker), false);
 });
 
 test('a copied scaffold creates a design kit without plugin or download tools', (t) => {

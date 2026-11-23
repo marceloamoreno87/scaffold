@@ -1,19 +1,19 @@
 ---
 name: implement-and-evaluate
-description: Executar uma feature especificada do projeto em ciclo de implementação, avaliação por contrato e correção com orçamento de tentativas e diário.
+description: Implement a specified feature, evaluate its contract, and run bounded correction cycles with a journal.
 ---
 
-# Implementar, avaliar e corrigir
+# Implement, evaluate, and fix a feature
 
-Resolva a feature com seus três documentos. Leia `AGENTS.md` e o protocolo de progresso em `docs/harness.md`. Este fluxo coordena as skills irmãs `implement-feature`, `evaluator` e `fix-runner`.
+Locate the feature and its three documents. Read `AGENTS.md` and the progress protocol in `docs/harness.md`. Coordinate the sibling skills `implement-feature`, `evaluator`, and `fix-runner`.
 
-1. Confira dependências e o estado do trabalho; mantenha um lock exclusivo por feature com PID, host, branch e início, criado com exclusividade. Se existir lock ativo, relate a execução concorrente; remova lock antigo somente com evidência de que o proprietário terminou.
-2. Crie `orchestration-<timestamp-UTC>.md` conforme [journal-template.md](references/journal-template.md). Registre entrada, escopo autorizado, orçamento e cada ciclo conforme acontece.
-3. Execute `implement-feature` uma vez, ou preserve a implementação existente se o pedido for retomar uma avaliação. Em seguida execute `evaluator`, que é o responsável pelo veredito canônico.
-4. Se houver FAIL corrigível, execute `fix-runner` com relatório e IDs; incremente `cycles` e reavalie. O padrão é até três ciclos de correção, além da implementação inicial. `no retries` limita à avaliação inicial; `max N retries` ajusta o orçamento.
-5. Interrompa se as causas não forem corrigíveis localmente, se os mesmos itens falharem sem ganho após uma correção, ou se o orçamento terminar. Registre respectivamente `aborted`, `stuck` ou `exhausted`. Pendências manuais sem falha resultam em `manual-pending`, nunca sucesso.
-6. `success` exige avaliação completa e limpa. Finalize o diário e progresso, libere somente o lock desta execução e reporte caminhos, evidências e pendências. Crie commit/PR ou faça push apenas se isso já fizer parte da tarefa autorizada.
+1. Check dependencies and the working state. Create a lock exclusively for this feature using exclusive creation. Include the PID, host, branch, and start time. Report an active lock as a concurrent run. Remove a stale lock only after confirming that its owner has finished.
+2. Create `orchestration-<UTC-timestamp>.md` following the [journal template](references/journal-template.md). Record inputs, authorized scope, retry budget, and each cycle as it happens.
+3. Run `implement-feature` once, or preserve the existing implementation if the request is to resume evaluation. Next, run `evaluator` for the canonical verdict.
+4. For a fixable FAIL, run `fix-runner` with the report and IDs, increment `cycles`, and evaluate again. The default permits up to three correction cycles after the initial implementation. Use `no retries` for the initial evaluation only or `max N retries` to set the budget.
+5. Stop if the causes cannot be fixed locally, the same items still fail without improvement after a fix, or the budget is exhausted. Record `aborted`, `stuck`, or `exhausted`, respectively. Outstanding manual checks with no failures yield `manual-pending`.
+6. A `success` requires a complete, clean evaluation. Finish the journal and progress entry, release this run's lock, and report paths, evidence, and outstanding items. Create a commit or PR, or push changes, only within the authorized task.
 
-Execute as etapas na sessão atual. Use agentes separados somente quando a solicitação atual autorizar delegação; nesse caso, forneça feature, skill, fontes canônicas e limites de escrita a cada agente. A skill não exige o `Task` do Claude nem o executável `claude`.
+Run the steps in the current session. When the current request authorizes delegation, provide each agent with the feature, skill, canonical sources, and permitted write scope. This workflow runs independently of Claude's `Task` tool and the `claude` executable.
 
-Honre `pause between cycles` quando pedido e `keep eval env` na avaliação final. Repasse escopos explícitos às etapas apropriadas e registre filtros; eles não podem transformar execução parcial em conclusão completa.
+Honor `pause between cycles` when requested and `keep eval env` on the final evaluation. Pass explicit scopes to the relevant steps and record filters. A filtered run remains partial.

@@ -1,11 +1,11 @@
-# Gerar diagramas C4
+# Generate C4 diagrams
 
-Entrada: `$diagrams-generator c4 <documento.md> [pasta] [--no-images]`.
+Use `$diagrams-generator c4 <document.md> [folder] [--no-images]`.
 
-Destino padrão: `docs/c4`. Leia o documento e execute as fases de [c4-diagram-generator](../agents/c4-diagram-generator.md) na sessão atual. Uma especificação ou documento de arquitetura pode fornecer o contexto descrito como FDD no procedimento.
+The default destination is `docs/c4`. Read the document and run the phases in [c4-diagram-generator](../agents/c4-diagram-generator.md) in the current session. A specification or architecture document can provide the context called an FDD in the procedure.
 
-Crie arquivos `.puml` separados para os níveis sustentados pela fonte e um `.md` com a análise, sem duplicar o código PlantUML. Preserve o idioma da fonte e justifique níveis omitidos.
+Create separate `.puml` files for the levels supported by the source. Write the analysis in a Markdown file linking to the PlantUML source. Use English labels and explain omitted levels.
 
-Com `--no-images`, entregue apenas fontes e análise. Caso contrário, renderize PNG com renderizador local disponível; tente corrigir erros de sintaxe até três vezes por arquivo. Se a ferramenta estiver ausente, entregue os fontes e declare a renderização pendente, sem instalar ferramentas automaticamente.
+With `--no-images`, deliver the sources and analysis. Otherwise, render PNGs with an available local renderer and try correcting syntax errors up to three times per file. If the tool is unavailable, deliver the sources and record rendering as pending. Tool installation requires its own authorization.
 
-Confira consistência, sintaxe e lista de entregas. Informe idioma, níveis gerados/omitidos, arquivos e resultado real da renderização.
+Check consistency, syntax and deliverables. Report the output language, levels generated or omitted, files and actual rendering results.

@@ -1,12 +1,12 @@
-# Gerar registros de decisão
+# Generate decision records
 
-Entrada: `$adrs-management generate [MODULE...|arquivo...] [--all] [--context-dir=PATH] [--language=LOCALE] [--include-consider] [--output-dir=PATH]`.
+Use `$adrs-management generate [MODULE...|file...] [--all] [--context-dir=PATH] [--language=LOCALE] [--include-consider] [--output-dir=PATH]`.
 
-- Destino base: `docs/adrs`, alterável com `--output-dir`.
-- Selecione candidatos em `potential-adrs/must-document/{MODULE}/`; inclua `consider` somente com `--include-consider`.
-- `--all` seleciona todos os módulos. Sem alvo identificável, solicite a seleção.
-- `--context-dir` fornece contexto adicional; `--language` define o idioma.
+- The base destination is `docs/adrs` unless overridden with `--output-dir`.
+- Select candidates from `potential-adrs/must-document/{MODULE}/`. Include `consider` only with `--include-consider`.
+- `--all` selects all modules. If no target can be identified, ask which to use.
+- `--context-dir` provides extra context. English is the default output language.
 
-Leia [adr-generator](../agents/adr-generator.md) e execute para cada candidato selecionado na sessão atual. Preserve contexto, alternativas, consequências, evidências e relações com ADRs existentes. Use o placeholder `XXX` conforme o procedimento; informe que a numeração definitiva permanece pendente.
+Read [adr-generator](../agents/adr-generator.md) and apply its procedure to each selected candidate in the current session. Preserve context, alternatives, consequences, evidence and relationships with existing ADRs. Use the placeholder `XXX` and report that final numbering is pending.
 
-Salve em `{output-dir}/generated/{MODULE}/`, ou `needs-input/` quando faltar informação essencial. Preserve registros existentes e sinalize conflitos antes de sobrescrever conteúdo. Confira links, idioma, arquivos gerados e lacunas. Informe a lista de entregas e as pendências; a geração de um registro não transforma proposta em decisão aprovada.
+Save records under `{output-dir}/generated/{MODULE}/` or `needs-input/` when essential information is missing. Preserve existing records and flag conflicts before overwriting content. Check links, language, generated files and gaps. List deliverables and pending items, keeping proposal or approval status as recorded by the decision owner.

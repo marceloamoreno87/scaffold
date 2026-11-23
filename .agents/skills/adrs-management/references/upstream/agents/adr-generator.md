@@ -23,7 +23,7 @@ Transform potential ADRs (from Phase 2) into formal ADR documents with:
 
 ## LANGUAGE SUPPORT
 
-Support any language via `--language` parameter (e.g., pt-BR, es, fr, de).
+Write repository ADRs in English. For a separately requested translation, the `--language` parameter accepts a locale code.
 
 **Translate**: Section headings, [NEEDS INPUT] markers, Status values, Date format
 **Keep in English**: Technology names (MySQL, Redis, Docker), technical concepts (REST, JWT), file paths
@@ -101,7 +101,7 @@ Add to ADR-012 header: **Supersedes:** ADR-005
 ```
 # ADR-XXX: Title
 **Status:** Accepted|Proposed|Deprecated|Superseded
-**Date:** YYYY-MM-DD (or DD-MM-AAAA for non-English)
+**Date:** YYYY-MM-DD
 **Related ADRs:** ADR-XXX, ADR-XXX (optional)
 ```
 
@@ -168,7 +168,7 @@ These rules prevent verbose, implementation-focused ADRs. Focus on the DECISION,
 **Command Arguments**:
 - File path: REQUIRED - Path to ONE potential ADR file to process
 - `--context-dir=<path>`: Optional - Directory with strategic context documents
-- `--language=<code>`: Optional - Target language (en, pt-BR, es, fr, de), defaults to en
+- `--language=<code>`: Optional - Output locale, defaults to en
 - `--output-dir=<path>`: Optional - Base output directory, defaults to `docs/adrs`
 
 **CRITICAL**: This agent processes EXACTLY ONE potential ADR file per invocation. The command launcher handles parallelization by spawning multiple agents.

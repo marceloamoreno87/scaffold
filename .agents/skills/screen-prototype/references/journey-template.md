@@ -1,26 +1,26 @@
-# Roteiro do protótipo
+# Prototype journey outline
 
-- Feature ou briefing de origem:
-- Estado: proposta / em revisão / definido para implementação.
-- Ator, contexto e objetivo:
-- Hipóteses e decisões pendentes:
-- Caminho dos tokens e comando de geração:
-- Dados simulados e limites (o que não está integrado):
+- Source feature or brief:
+- Status: proposed / in review / ready for implementation.
+- Actor, context, and goal:
+- Assumptions and open decisions:
+- Token source and build command:
+- Simulated data and outstanding integrations:
 
-| Tela/estado | Entrada ou ação | Resultado observável | Componente/token | Critério de origem |
+| Screen or state | Input or action | Observable result | Component or token | Source criterion |
 |---|---|---|---|---|
-| Preencher conforme a jornada | | | | |
+| Fill in for this journey | | | | |
 
-Registre a jornada principal, recuperação de erro e estados de conteúdo pertinentes. Uma ação sem efeito precisa ser identificada como indisponível ou explicada; links e botões apresentados como funcionais devem demonstrar a transição prometida.
+Record the primary journey, error recovery, and relevant content states. Explain or disable any action that has no effect. Working links and buttons should demonstrate the promised transition.
 
-## Evidências e revisão
+## Evidence and review
 
-| Verificação | Ambiente, tema e viewport | Evidência | Resultado/pendência |
+| Check | Environment, theme, and viewport | Evidence | Result or outstanding work |
 |---|---|---|---|
-| Jornada principal | | | |
-| Vazio, carregamento, erro e sucesso aplicáveis | | | |
-| Teclado, foco e nomes acessíveis | | | |
-| Contraste medido nos pares efetivamente usados | | | |
-| Conteúdo longo, responsividade e zoom | | | |
+| Primary journey | | | |
+| Applicable empty, loading, error, and success states | | | |
+| Keyboard, focus, and accessible names | | | |
+| Measured contrast for the actual color pairs | | | |
+| Long content, responsiveness, and zoom | | | |
 
-Registre limitações observadas e mudanças propostas ao design system. Atualize tokens e componentes na fonte compartilhada antes de propagar a alteração. Pendências visuais e funcionais permanecem distintas.
+Record observed limitations and proposed design system changes. Update tokens and components at their shared source before propagating changes. Track visual and functional issues separately.

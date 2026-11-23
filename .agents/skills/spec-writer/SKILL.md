@@ -1,18 +1,18 @@
 ---
 name: spec-writer
-description: Especificar uma etapa do PRD do projeto produzindo spec.md, plan.md e contract.md com critérios de aceite verificáveis.
+description: Specify a feature from the project PRD in spec.md, plan.md, and contract.md with verifiable acceptance criteria.
 ---
 
-# Especificação, plano e contrato
+# Write the specification, plan, and contract
 
-Resolva a feature por ID, nome ou pasta. Leia seu conteúdo no PRD, dependências e os arquivos atuais; se o ID for ambíguo ou não existir, esclareça antes de criar documentos.
+Locate the feature by ID, name, or directory. Read its PRD entry, dependencies, and current files. If the ID is ambiguous or missing, clarify it before creating documents.
 
-1. Identifique superfícies públicas, regras, integrações, dados, impactos de arquitetura e decisões pendentes. Para backend, consulte `clean-arch`. Para UI, consulte o design existente e os roteiros de protótipo; ligue estados e componentes aos critérios de aceite. Use `design-system` e `screen-prototype` quando a definição visual fizer parte do pedido.
-2. Resolva apenas as decisões que mudam o contrato ou a implementação. Preserve escolhas do usuário e registre hipóteses e pré-requisitos externos.
-3. Produza `docs/FXX-slug/spec.md` e `plan.md` conforme [feature-template.md](references/feature-template.md), dimensionando o detalhe pela complexidade. O plano ordena dependências e define como verificar cada fase.
-4. Produza `contract.md` conforme [contract-template.md](references/contract-template.md): Prerequisites, Quality gates quando aplicáveis, Coverage Manifest e superfícies com itens Given/When/Then e IDs estáveis. Cada critério de aceite do PRD deve ter itens que o cubram.
-5. O contrato descreve comportamento observável, incluindo falhas e integração. Testes internos pertencem à estratégia técnica. Cada pré-requisito precisa de forma de criação e verificação; não deixe fixtures, sementes ou credenciais implícitas.
-6. Use `node scripts/run-gates.mjs` como entrada dos seis gates de backend e acrescente testes/build relevantes. Ausência de aplicação no estágio de fundação é pré-requisito, nunca evidência de sucesso.
-7. Confira consistência entre PRD, dependências, arquivos, plano e contrato. Entregue os três caminhos e decisões pendentes; não avance o status para `done`.
+1. Identify public surfaces, rules, integrations, data, architectural impact, and outstanding decisions. For backend work, consult `clean-arch`. For UI work, consult the existing design and prototype journeys, and link states and components to the acceptance criteria. Use `design-system` and `screen-prototype` when visual design is part of the request.
+2. For interface changes, illustrate the input and output from a real consumer's perspective. Use the [compatibility procedure](../verify-change/SKILL.md#who-relies-on-the-current-behavior) to identify existing data and consumers the plan needs to exercise. Resolve decisions that affect the contract or implementation and record assumptions and external prerequisites.
+3. Produce `docs/FXX-slug/spec.md` and `plan.md` using the [feature template](references/feature-template.md). Scale the detail to the feature's complexity. Order phases by dependency and state how to verify each phase.
+4. Produce `contract.md` using the [contract template](references/contract-template.md). Include Prerequisites, Quality gates when applicable, the Coverage Manifest, and surfaces with Given/When/Then items and stable IDs. Map each PRD acceptance criterion to the items that cover it.
+5. Describe observable behavior, including failure cases and integration. Keep internal tests in the technical strategy. State how to create and verify every prerequisite, including fixtures, seeds, or required credentials.
+6. Use `node scripts/run-gates.mjs` as the entry point for the six backend gates and add relevant tests and builds. If the application does not exist yet during foundation work, record it as a missing prerequisite.
+7. Check consistency across the PRD, dependencies, files, plan, and contract. Return the three paths and any outstanding decisions. Leave `done` for evaluation.
 
-Em pedidos de lote, fundações são sequenciais. Gere documentos em paralelo apenas quando o usuário autorizar esse modo; a especificação de uma feature não autoriza executar outras.
+For batch requests, process foundations sequentially. Generate documents in parallel only when the user authorizes that mode. Specifying one feature grants no authority to execute others.

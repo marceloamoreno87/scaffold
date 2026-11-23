@@ -225,15 +225,15 @@ This flag only applies to decisions that did NOT match Step 0.
 
 ### STEP 2: SCORING
 
-**The 3 E's Rule**: Before scoring, verify the decision meets these criteria:
-1. **Estrutural (Structural)**: Affects how the system is built or integrated
-2. **Evidente (Evident)**: Other engineers will need to understand the "why"
-3. **Estável (Stable)**: Will last months or years, not weeks
+**Decision criteria**: Before scoring, verify the decision meets these criteria:
+1. **Structural**: Affects how the system is built or integrated
+2. **Evident**: Other engineers will need to understand the "why"
+3. **Stable**: Will last months or years, not weeks
 
-**If decision fails any of the 3 E's**: DISCARD (not worth documenting)
+**If decision fails any of the three criteria**: DISCARD (not worth documenting)
 
 **For Step 0 decisions**: Already have base score (70-75)
-**For decisions passing Red Flags AND 3 E's**: Start from 0
+**For decisions passing the red-flag checks and the three criteria**: Start from 0
 
 Calculate score across 3 dimensions:
 

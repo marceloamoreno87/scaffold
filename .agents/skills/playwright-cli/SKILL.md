@@ -1,13 +1,13 @@
 ---
 name: playwright-cli
-description: Navegar e verificar interfaces do projeto pelo playwright-cli instalado, capturando snapshots e screenshots de jornadas críticas.
+description: Navigate and verify project interfaces with the installed playwright-cli, capturing snapshots and screenshots of critical journeys.
 ---
 
-Use o executável `playwright-cli`; consulte `--help` e a ajuda do subcomando para opções desta versão. Confirme a aplicação com `./scripts/init.sh` antes da jornada. Cada execução usa sessão própria para não interferir em outra feature.
+Use the `playwright-cli` executable. Consult `--help` and the relevant subcommand help for the installed version's options. Verify the application with `./scripts/init.sh` before starting the journey. Give each run its own session to avoid interfering with another feature.
 
-A configuração do projeto em `.playwright/cli.config.json` usa Chromium headless isolado. Instale o navegador com `playwright-cli install-browser chromium` quando o cache não existir. Fora da raiz, informe `--config=<raiz>/.playwright/cli.config.json` no comando `open`.
+The project configuration at `.playwright/cli.config.json` uses isolated headless Chromium. Install the browser with `playwright-cli install-browser chromium` when the cache is missing. Outside the repository root, pass `--config=<root>/.playwright/cli.config.json` to `open`.
 
-Exemplo de navegação (substitua a URL e referências pelos valores observados):
+Use the URL and element references observed in the current run in place of the example values below.
 
 ```bash
 playwright-cli -s=scaffold-F01 open http://localhost:3000
@@ -17,6 +17,6 @@ playwright-cli -s=scaffold-F01 screenshot
 playwright-cli -s=scaffold-F01 close
 ```
 
-As referências `e12` etc. vêm do snapshot atual. Refaça o snapshot depois de navegação ou mudança de DOM. Use `fill`, `press`, `upload`, `resize`, `eval`, `console` e `network` conforme a ajuda do CLI e a necessidade da jornada. Examine screenshots em verificações visuais e registre esperado/observado.
+Element references such as `e12` come from the current snapshot. Take a fresh snapshot after navigation or DOM changes. Use `fill`, `press`, `upload`, `resize`, `eval`, `console`, and `network` as appropriate for the journey and the CLI's documented options. Inspect screenshots for visual checks and record expected and observed results.
 
-Guarde evidências junto da feature ou em `.playwright-cli/`, conforme o relatório, e encerre a sessão ao terminar. Não gere um projeto paralelo de testes Playwright nem pastas `e2e/` para substituir este fluxo. Credenciais e tokens ficam fora de snapshots e relatórios compartilhados.
+Store evidence alongside the feature or in `.playwright-cli/`, as indicated in the report. Close the session when finished. Keep this workflow in the existing harness rather than generating a separate Playwright test project or replacement `e2e/` directories. Keep credentials and tokens out of shared snapshots and reports.

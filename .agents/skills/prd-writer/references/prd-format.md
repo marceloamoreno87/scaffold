@@ -4,7 +4,7 @@ Current user requirements and the project skill entrypoint govern decisions.
 
 ### PHASE 3: PRD Construction
 
-Generate the PRD based on PHASE 2 answers + project context. Do not ask for approval section by section. Write and present the entire PRD at once. Use the language requested by the user.
+Generate the PRD based on PHASE 2 answers + project context. Do not ask for approval section by section. Write and present the entire PRD at once. Write the PRD in English unless the user explicitly requests another language.
 
 **Golden Rule:**
 - If user answered something specific: USE their answer
@@ -270,7 +270,7 @@ The progress file (`prd_progress.json`) is a deterministic, machine-readable rec
   - `removed` (terminal) — feature existed in a prior PRD revision but is no longer in the current PRD
 - `cycles` — count of `fix-runner` cycles consumed for this feature. Used by `implement-and-evaluate` to enforce the retry budget.
 - `failure_reason` — required when `status: "fail"` or `status: "pr-blocked"`. Short string (under 200 chars) naming the cause of the failure (e.g., `"3 contract item(s) failed; first: API-UPLOAD-03 — endpoint returned 500"`, `"cycle budget exhausted (5 cycles); last eval: ..."`, `"unresolvable merge conflict in apps/web/lib/session.ts, apps/backend/src/main.ts"`). May also persist on `status: "removed"` as a forensic record of the prior failure. `null` for all other statuses (`pending`, `implementing`, `implemented`, `done`).
-- `report_path` — optional pointer to the latest `eval-report-<ts>.md` for this feature. May be set on `done` (last successful eval) or `fail` (last failing eval), and persists on `removed` as forensic record. `null` when no eval has run.
+- `report_path` — repository-relative path to this feature's latest evaluation report in `docs/FXX-slug/`. Required on `done` and points to the clean evaluation. May be set on `fail` and retained on `removed` for history. Use `null` until an evaluation has run.
 - `started_at` — RFC 3339 UTC timestamp when status first left `pending`. `null` until then. Reset to `null` only when a `removed` feature is resurrected into a new PRD revision (a fresh lifecycle begins).
 - `updated_at` — RFC 3339 UTC timestamp of the last write to this entry. Always set.
 - `completed_at` — RFC 3339 UTC timestamp set when status becomes `done`. `null` otherwise.

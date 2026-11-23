@@ -1,17 +1,17 @@
 ---
 name: implement-and-evaluate-tmux
-description: Executar uma onda do projeto em paralelo quando o usuário pedir esse modo, com uma worktree por feature e consolidação de evidências; tmux é opcional.
+description: Run a project wave in parallel on explicit request, with an isolated worktree per feature and consolidated evidence. tmux is optional.
 ---
 
-# Ondas no Codex
+# Run a wave in Codex
 
-O nome preserva a referência. O mecanismo padrão usa agentes do Codex com isolamento por worktree; tmux é uma alternativa quando solicitado. Carregar esta skill para consulta não autoriza lançar equipes.
+The skill name preserves the original reference. By default, use Codex agents in isolated worktrees. tmux is available when requested. Reading this skill for reference does not authorize launching teams.
 
-1. Resolva `wave N`, `F03,F05` ou exclusões explícitas no PRD/progresso. Confira `spec.md`, `plan.md`, `contract.md` e dependências de cada selecionada. Serialize fundações e mudanças que compartilham arquivos.
-2. Confira se há commit base e trabalho local não versionado: worktrees não recebem mudanças locais automaticamente. Prepare a base conforme autorização; se faltar base utilizável, informe o impedimento concreto antes de lançar equipes.
-3. Reutilize worktrees ativas adequadas ou crie uma por feature em `.codex/worktrees/FXX-slug`, cada qual com branch, portas e banco próprios. Controle a concorrência pelos limites do Codex e pela independência real.
-4. Invoque `implement-and-evaluate` em cada worktree com feature e parâmetros explícitos. No modo nativo, forneça o diretório ao agente e confirme seu uso. No modo tmux, use `scripts/team-driver.sh` desta skill e um diretório `.codex/worktrees/.wave-<run>/` com `wave.meta` e `status/`.
-5. Preserve um único escritor do progresso compartilhado: equipes escrevem em sua própria worktree; o coordenador consolida somente as entradas das features selecionadas depois de ler os relatórios finais. Não copie JSON inteiro de uma equipe sobre outra.
-6. Monitore conclusão e falhas, preserve worktrees com falha para inspeção e grave `wave-status.md` com IDs, branches, ciclos, vereditos, diários e limitações. Não execute merge ou publicação além do escopo atual.
+1. Resolve `wave N`, `F03,F05`, or explicit exclusions against the PRD and progress records. Check `spec.md`, `plan.md`, `contract.md`, and dependencies for each selected feature. Run foundations and changes that share files sequentially.
+2. Check for a base commit and uncommitted local work. Worktrees do not automatically inherit local changes. Prepare the base within the authorized scope. If a usable base is missing, report the specific blocker before launching teams.
+3. Reuse suitable active worktrees or create one per feature under `.codex/worktrees/FXX-slug`, each with its own branch, ports, and database. Limit concurrency according to Codex capacity and actual feature independence.
+4. Invoke `implement-and-evaluate` in each worktree with the feature and explicit parameters. In native mode, give each agent its directory and confirm that it uses it. In tmux mode, use this skill's `scripts/team-driver.sh` and a `.codex/worktrees/.wave-<run>/` directory containing `wave.meta` and `status/`.
+5. Each team writes progress in its worktree. The coordinator reads the final reports and consolidates only the selected entries. Before recording a feature as `done` in the destination checkout, place the report there at the same relative path along with the local evidence it references.
+6. Monitor completion and failures, preserve failed worktrees for inspection, and write `wave-status.md` with IDs, branches, cycles, verdicts, journals, and limitations. Merge or publish only within the current scope.
 
-Recursos do modo tmux: `scripts/team-driver.sh` lança Codex sem flags de bypass; `dashboard.sh` mostra o estado; `services-tail.sh` e `ports-tail.sh` exibem logs e portas. O formato de consolidação está em [wave-status-template.md](references/wave-status-template.md).
+In tmux mode, `scripts/team-driver.sh` launches Codex without bypass flags. `dashboard.sh` shows status, `services-tail.sh` displays logs, and `ports-tail.sh` shows ports. Use the [wave status template](references/wave-status-template.md) for the consolidated report.

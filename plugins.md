@@ -1,38 +1,36 @@
-# Recursos locais do scaffold
+# Local scaffold resources
 
-Os quatro recursos antes fornecidos pelos plugins Full Cycle estão incorporados em `.agents/skills/`, com comandos e procedimentos completos. O scaffold não precisa instalar, registrar ou consultar o marketplace `devfullcycle/claude-mkt-place`, nem acessar um cache pessoal de plugins.
+The scaffold bundles four former Full Cycle plugins as local skills, including their commands and procedures. Codex discovers them in the repository's `.agents/skills/` directory. Setup works without a personal plugin cache or installation from the Full Cycle marketplace.
 
-| Skill local | Operações | Entrada |
+| Local skill | Operations | Instructions |
 |---|---|---|
-| `adrs-management` | `map`, `identify`, `generate`, `link` | [SKILL.md](.agents/skills/adrs-management/SKILL.md) |
-| `diagrams-generator` | `c4`, `mermaid` | [SKILL.md](.agents/skills/diagrams-generator/SKILL.md) |
-| `project-analizer` | `architecture`, `component`, `dependencies` | [SKILL.md](.agents/skills/project-analizer/SKILL.md) |
-| `development-guidelines` | linguagem e parâmetros de stack | [SKILL.md](.agents/skills/development-guidelines/SKILL.md) |
-
-Exemplos:
+| `adrs-management` | `map`, `identify`, `generate`, `link` | [Skill](.agents/skills/adrs-management/SKILL.md) |
+| `diagrams-generator` | `c4`, `mermaid` | [Skill](.agents/skills/diagrams-generator/SKILL.md) |
+| `project-analyzer` | `architecture`, `component`, `dependencies`, `how`, `why` | [Skill](.agents/skills/project-analyzer/SKILL.md) |
+| `development-guidelines` | Language and stack options | [Skill](.agents/skills/development-guidelines/SKILL.md) |
 
 ```text
 $adrs-management map
 $adrs-management identify AUTH
-$diagrams-generator mermaid docs/F01-exemplo/spec.md
-$project-analizer architecture
+$diagrams-generator mermaid docs/F01-example/spec.md
+$project-analyzer architecture
 $development-guidelines TypeScript --testing=vitest
 ```
 
-O Codex descobre as skills no próprio projeto. Os arquivos em `references/upstream/commands/` e `references/upstream/agents/` são referências locais adaptadas; os nomes dos diretórios registram sua origem. Os procedimentos executam na sessão atual e usam as ferramentas disponíveis. `project-analizer` preserva a grafia existente para manter as invocações.
+The procedures under `references/upstream/commands/` and `references/upstream/agents/` were adapted from the original plugins. They run in the current session using the tools available there.
 
-Ao copiar o scaffold, inclua os diretórios ocultos `.agents/`, `.codex/` e `.playwright/`. Confira os recursos com:
+When copying the scaffold, include `.agents/`, `.codex/`, and `.playwright/`. Verify the copied files locally.
 
 ```bash
 ./scripts/setup-codex.sh
 ```
 
-O comando precisa apenas de Node.js e Bash: valida os arquivos, links e scripts locais. Não instala plugins, acessa rede ou modifica o perfil pessoal. Também funciona fora de um repositório Git. Uma referência local ausente causa falha de validação, sem download automático.
+Setup requires Node.js and Bash and also works outside a Git repository. It checks local files, links, and scripts offline and leaves the personal profile untouched. A missing resource produces a validation error.
 
-Consultas atuais a documentação, versões e vulnerabilidades usam acesso externo quando a tarefa exigir. Renderizar diagramas exige um renderizador disponível; os fontes podem ser gerados sem ele. Essas ferramentas são independentes do marketplace Full Cycle.
+Tasks that need current documentation, version information, or vulnerability data use external sources as needed. Generating diagram source works locally. Rendering diagrams requires an available renderer.
 
-A origem histórica, versões e revisão de referência estão em [.codex/harness-sources.json](.codex/harness-sources.json), apenas para proveniência. Atualizações das referências são manuais e revisadas no scaffold. Para os demais workflows, consulte [docs/harness.md](docs/harness.md).
+The [source manifest](.codex/harness-sources.json) records upstream names, versions, and revisions. Review reference updates manually in the scaffold. Other workflows are covered in the [harness reference](docs/harness.md).
 
-## Design e prototipação
+## Design and prototyping
 
-As skills locais `$design-system` e `$screen-prototype` e a revisão `$frontend-ui-design` oferecem o [fluxo de design autocontido](docs/design-workflow.md). Templates, tokens, catálogo e compilador CSS estão incluídos. As ferramentas externas citadas como inspiração não são dependências instaladas.
+The local `design-system`, `screen-prototype`, and `frontend-ui-design` skills cover design, prototypes, and visual review. Templates, tokens, the component catalog, and the CSS compiler ship with the repository. External design tools mentioned as inspiration are optional. [Design workflow](docs/design-workflow.md)

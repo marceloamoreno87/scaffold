@@ -1,30 +1,30 @@
-# Design system — briefing e direção
+# Design brief and direction
 
-Status: rascunho de referência. Os valores e componentes iniciais são exemplos locais, sem decisão de marca ou stack.
+Status: reference draft. The initial values and components are local examples. The team still needs to choose the product's brand and stack.
 
-## Produto e uso
+## Product and context
 
-- Problema, público e contexto de uso: a definir.
-- Jornadas e ações prioritárias: a definir a partir do PRD.
-- Dispositivos, idiomas e limitações de acesso: a definir.
-- Referências visuais fornecidas e direitos de uso: registrar caminhos locais.
+- Problem, audience, and context of use: to be defined.
+- Priority journeys and actions: derive from the PRD.
+- Devices, languages, and access constraints: to be defined.
+- Supplied visual references and usage rights: record local paths.
 
-## Direção criativa
+## Creative direction
 
-Registre personalidade, densidade, composição, hierarquia tipográfica e papel da cor. Compare alternativas quando mudarem a experiência; justifique a escolhida. Identifique padrões a evitar neste produto e explique por quê.
+Describe the personality, density, composition, type hierarchy, and role of color. Compare alternatives when they affect the experience and explain the choice. Identify patterns to avoid in this product and explain why.
 
-## Fontes canônicas
+## Sources of truth
 
-- `tokens.json`: única fonte editável de valores, aliases e temas.
-- `DESIGN.md`: regras de composição e consumo dos tokens.
-- `COMPONENTS.md`: contratos, variantes e estados dos componentes.
-- `catalog.html`: demonstração local dos componentes, consumindo `tokens.css` gerado.
+- `tokens.json` defines editable values, aliases, and themes.
+- `DESIGN.md` explains layout and token usage.
+- `COMPONENTS.md` describes component contracts, variants, and states.
+- `catalog.html` demonstrates the components locally using the generated `tokens.css`.
 
-## Decisões e pendências
+## Decisions and open questions
 
-| Decisão | Motivo e evidência | Estado |
+| Decision | Rationale and evidence | Status |
 |---|---|---|
-| Direção visual | Preencher após briefing | Pendente |
-| Stack de implementação | Escolher na fundação, independentemente do protótipo HTML | Pendente |
+| Visual direction | Complete after the brief | Pending |
+| Implementation stack | Choose during the foundation feature, independently of the HTML prototype | Pending |
 
-Registre alterações relevantes e quais telas precisam de atualização. A definição do design não inicia instalação de bibliotecas ou implementação do produto.
+Record significant changes and the screens that need updating. Library installation and product implementation are separate tasks.

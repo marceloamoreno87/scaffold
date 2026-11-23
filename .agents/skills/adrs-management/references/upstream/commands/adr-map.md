@@ -1,11 +1,11 @@
-# Mapear o código para ADRs
+# Map the codebase for ADRs
 
-Entrada: `$adrs-management map [--project-dir=PATH] [--context-dir=PATH] [--output-dir=PATH]`.
+Use `$adrs-management map [--project-dir=PATH] [--context-dir=PATH] [--output-dir=PATH]`.
 
-- `--project-dir`: projeto a mapear; padrão `.`.
-- `--context-dir`: documentação contextual opcional.
-- `--output-dir`: destino; padrão `docs/adrs`.
+- `--project-dir` selects the project to map and defaults to `.`.
+- `--context-dir` supplies optional supporting documentation.
+- `--output-dir` selects the destination and defaults to `docs/adrs`.
 
-Leia [adr-analyzer](../agents/adr-analyzer.md) e execute a Phase 1 na sessão atual. Identifique stack, módulos com IDs, escopo e relações transversais. Use os documentos contextuais como apoio e confira suas afirmações nos arquivos atuais.
+Read [adr-analyzer](../agents/adr-analyzer.md) and run Phase 1 in the current session. Identify the stack, modules and their IDs, boundaries and cross-cutting relationships. Check claims in supporting documents against the current files.
 
-Produza `{output-dir}/mapping.md` com visão geral, módulos, evidências e orientações para identificação incremental. Declare ausência de aplicação quando houver apenas o harness. Ao terminar, informe o arquivo e os módulos mapeados; a identificação é uma operação separada.
+Write `{output-dir}/mapping.md` with an overview, modules, evidence and guidance for incremental identification. If only the harness exists, record that the application has yet to be built. Report the map path and the modules found. Candidate identification is a separate operation.

@@ -7,8 +7,8 @@ source "$_INIT_DIR/resolve-env.sh"
 
 cd "$PROJECT_DIR"
 if [ ! -f "$PROJECT_DIR/apps/backend/package.json" ]; then
-    echo "[init] Harness pronto; scaffold da aplicação ainda não foi criado."
-    echo "[init] Defina o PRD e a etapa de fundação antes de iniciar serviços."
+    echo "[init] Harness ready. The application has not been scaffolded yet."
+    echo "[init] Define the PRD and the foundation feature before starting services."
     exit 0
 fi
 mkdir -p "$PIDS_DIR"

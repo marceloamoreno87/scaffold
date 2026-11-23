@@ -8,11 +8,11 @@ const explicit = process.argv.find((arg) => arg.startsWith('--cwd='));
 const backend = explicit ? resolve(explicit.slice('--cwd='.length)) : resolve(root, 'apps/backend');
 
 if (!existsSync(resolve(backend, 'package.json')) || !existsSync(resolve(backend, 'tsconfig.json'))) {
-  console.error('[gates] Backend ausente. Crie o scaffold antes de executar os gates da aplicação.');
+  console.error('[gates] Backend not found. Scaffold the application before running its gates.');
   process.exit(64);
 }
 if (!existsSync(resolve(root, 'node_modules')) && !existsSync(resolve(backend, 'node_modules'))) {
-  console.error('[gates] Dependências ausentes. Execute ./scripts/init.sh após criar o scaffold.');
+  console.error('[gates] Missing dependencies. Run ./scripts/init.sh after scaffolding the application.');
   process.exit(64);
 }
 

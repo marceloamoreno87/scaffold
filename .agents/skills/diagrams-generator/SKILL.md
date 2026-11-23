@@ -1,15 +1,15 @@
 ---
 name: diagrams-generator
-description: Gerar diagramas C4 ou Mermaid do projeto a partir de uma especificação de feature ou documento de arquitetura usando procedimentos locais do scaffold.
+description: Generate C4 or Mermaid diagrams from a feature specification or architecture document using the scaffold’s local procedures.
 ---
 
-# Geração de diagramas
+# Generate diagrams
 
-Skill autocontida; comandos e procedimentos estão incluídos neste diretório. Entrada: `$diagrams-generator c4|mermaid <documento> [pasta] [--no-images]`.
+Use `$diagrams-generator c4|mermaid <document> [folder] [--no-images]`.
 
-- C4: leia [c4-generate](references/upstream/commands/c4-generate.md) e [c4-diagram-generator](references/upstream/agents/c4-diagram-generator.md).
-- Mermaid: leia [mermaid-generate](references/upstream/commands/mermaid-generate.md) e [mermaid-diagram-generator](references/upstream/agents/mermaid-diagram-generator.md).
+- For C4, read [c4-generate](references/upstream/commands/c4-generate.md) and [c4-diagram-generator](references/upstream/agents/c4-diagram-generator.md).
+- For Mermaid, read [mermaid-generate](references/upstream/commands/mermaid-generate.md) and [mermaid-diagram-generator](references/upstream/agents/mermaid-diagram-generator.md).
 
-Trate `spec.md` ou documento arquitetural fornecido como fonte, mesmo que a referência o chame FDD. Execute o procedimento na sessão atual com ferramentas do Codex; execute sequencialmente por padrão. Use agentes somente quando autorizado no pedido atual.
+Treat the provided `spec.md` or architecture document as the feature design document (FDD) mentioned in the reference. Run the procedure sequentially in the current Codex session by default. Use agents only when authorized in the current request.
 
-Gere somente níveis/superfícies sustentados pela fonte. Preserve os fontes `.puml` ou `.mmd` e o texto de análise; não embuta todo o código na análise quando a referência pedir arquivos separados. Confira sintaxe e links. Renderize imagens quando solicitado ou previsto pela operação, se o renderer estiver disponível; reporte separadamente fonte criada e imagem efetivamente renderizada. Entregue caminhos e níveis omitidos com motivo.
+Generate levels or views supported by the source. Preserve the `.puml` or `.mmd` source and the accompanying analysis. When the procedure calls for separate files, link to the diagram source from the analysis. Check syntax and links. Render images when the request or operation calls for them and the renderer is available. Report the files created, the images actually rendered and the reasons for any omitted levels.

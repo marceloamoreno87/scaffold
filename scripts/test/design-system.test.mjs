@@ -42,9 +42,12 @@ test('preview serves local tokens and components over loopback without installin
   const catalog = await fetch(`${url}/catalog.html`);
   assert.equal(catalog.status, 200);
   assert.match(catalog.headers.get('content-type'), /text\/html/);
+  assert.match(await catalog.text(), /<html\b[^>]*\blang="en"/i);
   const css = await fetch(`${url}/tokens.css`);
   assert.equal(await css.text(), readFileSync(join(dir, 'tokens.css'), 'utf8'));
-  assert.equal((await fetch(`${url}/missing.html`)).status, 404);
+  const missing = await fetch(`${url}/missing.html`);
+  assert.equal(missing.status, 404);
+  assert.equal(await missing.text(), 'Local file not found.');
 });
 
 test('init creates a local design kit and preserves existing work on a second invocation', (t) => {

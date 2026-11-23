@@ -1,46 +1,51 @@
 # Scaffold
 
-## Escopo e fontes
+## Scope and sources
 
-Este repositório está na preparação do harness. O produto e suas etapas serão definidos pelo usuário. Registre requisitos em `docs/PRD.md` quando forem fornecidos; mantenha `docs/prd_progress.json` sem features até essa definição.
+This repository starts with a development harness. The user defines the product and its features. Record requirements in `docs/PRD.md` when provided. Keep `docs/prd_progress.json` free of features until then.
 
-O harness do projeto está em `.agents/skills/`, `.codex/` e `scripts/`. Consulte [docs/harness.md](docs/harness.md) para operação e configuração.
+Keep repository content in English, including skill names and descriptions, directory and file names, documentation, examples, prompts, code comments, UI text, diagnostics, and generated templates. Preserve exact external identifiers in citations and provenance records.
 
-Requisitos e instruções atuais do usuário prevalecem sobre templates. Use ai-memory conforme as instruções globais para histórico e handoffs; confirme fatos nos arquivos atuais. Aprovação e fonte canônica de requisitos ficam no repositório e na conversa.
+The harness lives in `.agents/skills/`, `.codex/`, and `scripts/`. See the [harness reference](docs/harness.md) for operation and configuration.
 
-## Fluxo de desenvolvimento
+Current user requirements and instructions take precedence over templates. Use ai-memory according to the global instructions for history and handoffs. Check recalled facts against current files. The repository and conversation hold authoritative requirements and approvals.
 
-- PRD e etapas: use `prd-writer`; preserve IDs `F01`, dependências, prioridades e ondas.
-- Especificar uma feature: use `spec-writer`; produza `docs/FXX-slug/{spec,plan,contract}.md`.
-- Implementar uma etapa definida: use `implement-feature`. Para o ciclo completo solicitado, use `implement-and-evaluate`, `evaluator` e `fix-runner`.
-- Contratos descrevem comportamento observável. Avaliação registra evidências por item; marque `done` somente após avaliação completa e gates aprovados.
-- Use `implement-and-evaluate-tmux` somente quando o usuário pedir execução paralela de uma onda. Cada feature usa worktree e ambiente próprios; fundações que alteram arquivos comuns são sequenciais.
-- Commit, push, PR, merge e deploy dependem do escopo autorizado na conversa; a instalação deste harness não os autoriza automaticamente.
+## Development workflow
 
-## Ambiente
+- Use `prd-writer` for requirements and features. Preserve stable IDs such as `F01`, dependencies, priorities, and waves.
+- Use `spec-writer` to specify a feature in `docs/FXX-slug/{spec,plan,contract}.md`.
+- Use `implement-feature` to implement a specified feature. For a requested full cycle, use `implement-and-evaluate`, `evaluator`, and `fix-runner`.
+- Contracts describe observable behavior. Record evidence for each item. Set `done` only after a complete evaluation and passing gates.
+- Use [verify-change](.agents/skills/verify-change/SKILL.md) to reproduce defects, check compatibility for consumers, or measure performance before and after a change.
+- Use `review-diff` to review changes, `map-verification` to map coverage of user journeys, and `prevent-recurrence` to investigate failures that recur across changes.
+- Use `evaluate-skill` to test whether an instruction changes agent decisions or to compare versions of a skill.
+- Use `implement-and-evaluate-tmux` only when the user asks to run a wave in parallel. Each feature uses its own worktree and environment. Run foundation tasks that change shared files sequentially.
+- Commits, pushes, pull requests, merges, and deployments require authorization within the scope of the conversation.
 
-Execute `./scripts/init.sh` antes de trabalho que precise da aplicação; use `./scripts/stop.sh` para encerrar seus processos. Antes do scaffold, `init.sh` apenas informa o estado de preparação. `stop.sh --clean` também remove o banco de desenvolvimento da branch quando Prisma estiver habilitado; use apenas em ambiente descartável autorizado.
+## Environment
 
-A referência de organização é `apps/backend/` e `apps/web/`. O scaffold e as escolhas de banco/frontend pertencem à etapa de fundação. Inicie servidores pelos scripts de ambiente; preserve o isolamento de portas e o prefixo de banco `scaffold_`.
+Run `./scripts/init.sh` before work that requires the application. Use `./scripts/stop.sh` to stop its processes. Before application scaffolding, `init.sh` reports preparation status. With Prisma enabled, `stop.sh --clean` also removes the branch's development database. Use it only in an authorized disposable environment.
+
+The reference layout uses `apps/backend/` and `apps/web/`. Choose the database and frontend during the foundation feature. Start servers through the environment scripts and preserve port isolation and the `scaffold_` database prefix.
 
 ## Backend
 
-Leia a skill `clean-arch` antes de alterações no backend. Preserve `domain/` ← `usecase/` ← `infra/`, DI por construtor e composição em `src/main.ts`. `process.env` fica em `src/config/env.ts`. Handlers validam entrada, chamam casos de uso e delegam erros ao tratamento central.
+Read `clean-arch` before changing the backend. Preserve the `domain/` ← `usecase/` ← `infra/` dependency direction, constructor injection, and composition in `src/main.ts`. Access `process.env` in `src/config/env.ts`. Handlers validate input, call use cases, and delegate errors to the central error handler.
 
-Mantenha módulos pequenos, tipos explícitos e retornos antecipados. Evite `any`, lógica duplicada e mais de dois níveis de indentação. Comente motivos. Mensagens de erro devem informar valor problemático e formato esperado, sem expor segredos.
+Keep modules small, use explicit types, and prefer early returns. Avoid `any`, duplicate logic, and more than two levels of indentation. Use comments to explain decisions. Error messages should identify the problematic value and expected format while protecting secrets.
 
-Cubra regras de negócio e defeitos com testes significativos; use fakes nomeados para I/O externo. Logs de aplicação são JSON estruturado; saída de CLI é texto legível.
+Cover business rules and defects with meaningful tests. Use named fakes for external I/O. Write structured JSON application logs and human-readable CLI output.
 
-Execute `node scripts/run-gates.mjs` antes de concluir backend: TypeScript, ESLint, Dependency Cruiser, Architecture, Madge e Knip. Reuse os validadores fornecidos; falha de gate é falha, e gate não executado permanece pendente.
+Run `node scripts/run-gates.mjs` before completing backend work. It runs TypeScript, ESLint, Dependency Cruiser, Architecture, Madge, and Knip. Reuse the supplied validators. A failed gate fails the evaluation, and an unexecuted gate remains pending.
 
 ## Frontend
 
-Para criar design systems e protótipos, use as skills locais `design-system` e `screen-prototype` conforme [docs/design-workflow.md](docs/design-workflow.md). Mantenha `docs/design/tokens.json` como fonte única de valores; protótipos e implementação consomem os mesmos tokens. Defina a stack antes de adicionar bibliotecas específicas.
+For design systems and prototypes, use the local `design-system` and `screen-prototype` skills as described in the [design workflow](docs/design-workflow.md). Keep `docs/design/tokens.json` as the source of token values for prototypes and implementation. Choose the stack before adding framework-specific libraries.
 
-Use `playwright-cli` para navegação e verificação no navegador; leia a skill correspondente. Priorize jornadas críticas e regras de negócio. Quando o design do projeto for definido, salve-o em `docs/design/` e use `frontend-ui-design` para avaliar telas com evidências visuais.
+Read `playwright-cli` and use it for browser navigation and verification. Prioritize critical journeys and business rules. Store the project's design in `docs/design/` once defined. Use `frontend-ui-design` to review screens with visual evidence.
 
-## Arquivos e verificação
+## Files and verification
 
-Mantenha artefatos de feature junto de sua especificação. Temporários ficam em diretório temporário do sistema ou pasta de execução ignorada, fora da raiz. Segredos ficam no ambiente; nunca em relatórios ou versionamento.
+Keep feature artifacts with their specification. Store temporary files in the system temporary directory or an ignored run directory outside the repository root level. Keep secrets in the environment and out of reports and version control.
 
-Para verificar o harness sem aplicação: `node --test scripts/test/*.test.mjs` e `node scripts/check-harness.mjs`. Isso não substitui os gates nem os testes de uma aplicação futura.
+To verify the harness before an application exists, run `node --test scripts/test/*.test.mjs` and `node scripts/check-harness.mjs`. Run application gates and tests once the application exists.

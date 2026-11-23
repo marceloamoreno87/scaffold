@@ -1,17 +1,17 @@
 ---
 name: design-system
-description: Criar ou evoluir um design system local com briefing, direção visual, tokens, temas, componentes e catálogo, sem pressupor linguagem ou framework da aplicação.
+description: Create or evolve a local design system with a brief, visual direction, tokens, themes, components, and a catalog while keeping the application stack open.
 ---
 
-# Design system local
+# Local design system
 
-Use para definir a linguagem visual e seus contratos. O fluxo completo está no [guia local](../../../docs/design-workflow.md). Todos os recursos necessários estão incluídos; as ferramentas comerciais ou skills citadas no guia são referências opcionais.
+Use this workflow to define a visual language and component contracts. The [design guide](../../../docs/design-workflow.md) describes the full process. All required resources ship with the project. Commercial tools and third-party skills mentioned in the guide are optional references.
 
-1. Leia requisitos, jornadas e o design existente. Resolva público, contexto, ações prioritárias, conteúdo, restrições e referências visuais. Identifique hipóteses que afetam a direção; preserve escolhas já dadas pelo usuário.
-2. Para um design novo, crie a base com `node scripts/design-system.mjs init docs/design`. O comando preserva destinos não vazios. Para um design existente, edite os arquivos seletivamente, mantendo histórico e decisões. Os valores iniciais são exemplos; adapte-os ao briefing.
-3. Preencha [MASTER.md](templates/MASTER.md) com briefing, direção criativa e decisões. Diferencie alternativas propostas de escolhas definidas. Evite impor uma estética ou stack universal.
-4. Use [tokens.json](templates/tokens.json) como única fonte de valores. Defina tokens base, aliases semânticos e temas; documente seu consumo em [DESIGN.md](templates/DESIGN.md). Execute `node scripts/design-system.mjs build docs/design`. CSS e adaptações para a stack são derivados, sem edição de valores em paralelo.
-5. Defina os contratos em [COMPONENTS.md](templates/COMPONENTS.md) e atualize o [catálogo](templates/catalog.html) e seus [estilos locais](templates/components.css) com variantes, estados e interações relevantes ao produto. Use fontes e assets locais. Bibliotecas de componentes só entram após escolha explícita de stack.
-6. Inicie a prévia com `node scripts/design-system.mjs preview docs`; use a URL local informada para conferir o catálogo e os protótipos com `playwright-cli` quando disponível. Encerre a prévia ao terminar. Examine temas, teclado, foco, contraste medido, texto longo e layouts estreito/amplo. Compile tokens antes de revisar e use `frontend-ui-design` para crítica visual. Registre evidências e verificações pendentes; compilação não valida acessibilidade ou qualidade visual.
+1. Read the requirements, user journeys, and existing design. Identify the audience, context, priority actions, content, constraints, and visual references. Make assumptions that affect the direction explicit and preserve the user's existing choices.
+2. For a new design, run `node scripts/design-system.mjs init docs/design`. The command preserves nonempty destinations. For an existing design, edit the relevant files while retaining its history and decisions. Adapt the sample values to the brief.
+3. Fill in [MASTER.md](templates/MASTER.md) with the brief, creative direction, and decisions. Distinguish proposed alternatives from choices the team has made. Select a visual style and stack appropriate to this product.
+4. Keep [tokens.json](templates/tokens.json) as the source of token values. Define base tokens, semantic aliases, and themes. Explain how to use them in [DESIGN.md](templates/DESIGN.md). Run `node scripts/design-system.mjs build docs/design`. Derive the CSS and stack-specific adapters from this source.
+5. Define component contracts in [COMPONENTS.md](templates/COMPONENTS.md). Update the [catalog](templates/catalog.html) and its [local styles](templates/components.css) with the variants, states, and interactions the product needs. Use local fonts and assets. Add component libraries after an explicit stack decision.
+6. Run `node scripts/design-system.mjs preview docs` and open the reported local URL to review the catalog and prototypes with `playwright-cli` when available. Stop the preview when finished. Build the tokens before review. Check themes, keyboard navigation, focus, measured contrast, long text, and narrow and wide layouts. Use `frontend-ui-design` for visual review and report evidence and outstanding checks.
 
-Entregue os caminhos, decisões, hipóteses, componentes, comandos executados e limitações. O kit HTML/CSS funciona sem npm, CDN, MCP, credenciais ou serviço remoto; gerar/validar seus arquivos usa o Node.js já empregado pelo harness. Navegação e evidências exigem um navegador local disponível. Consulte `screen-prototype` para exercitar jornadas em telas.
+Deliver the file paths, decisions, assumptions, components, commands run, and limitations. Generating and validating the HTML/CSS kit requires Node.js. It works without npm, a CDN, an MCP, credentials, or a remote service. Browser verification requires a local browser. Use `screen-prototype` to exercise journeys across screens.

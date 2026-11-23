@@ -1,14 +1,14 @@
-# Contratos de componentes
+# Component contracts
 
-Este catálogo inicial demonstra capacidades; adapte a lista às jornadas do produto. `catalog.html` permite observar os exemplos locais em temas claro e escuro.
+Adapt the starter catalog to the product's journeys. Open `catalog.html` to try the examples in light and dark themes.
 
-| Componente | Variantes e estados | Interação verificável |
+| Component | Variants and states | Interaction to verify |
 |---|---|---|
-| Botão | primário, secundário, desabilitado, hover, foco | ativação por teclado; desabilitado não dispara ação |
-| Campo | padrão, preenchido, foco, inválido, desabilitado | label, mensagem associada, validação compreensível |
-| Mensagem | informação, carregamento, vazio, erro, sucesso | conteúdo textual e anúncio quando há mudança dinâmica |
-| Diálogo | fechado, aberto | nome acessível, foco, Escape e retorno ao acionador |
+| Button | Primary, secondary, disabled, hover, focus | Keyboard activation works and a disabled button triggers no action |
+| Field | Default, filled, focused, invalid, disabled | The field has a label, an associated message, and clear validation feedback |
+| Message | Information, loading, empty, error, success | Text describes the state and dynamic changes are announced |
+| Dialog | Closed, open | Accessible name, focus, Escape to close, and focus returned to the trigger |
 
-Para cada componente adotado, registre propósito, quando usar, anatomia, tokens consumidos, variantes, conteúdo, estados e critérios de aceite. Acrescente composição e exemplos de uso real; evite variantes sem uma necessidade observada.
+For each adopted component, document its purpose, when to use it, anatomy, tokens, variants, content, states, and acceptance criteria. Include composition and real usage examples. Introduce variants for observed needs.
 
-Na implementação, registre o caminho do componente e a cobertura por histórias/testes na ferramenta escolhida. Storybook ou equivalente só passa a ser um requisito quando fizer parte da stack definida. O catálogo HTML é o recurso local de referência; não reproduz todos os recursos de uma ferramenta de documentação de componentes.
+Once implemented, record the component path and its story or test coverage in the chosen tool. Storybook or an equivalent becomes a requirement only when selected as part of the stack. The HTML catalog provides the local reference examples.

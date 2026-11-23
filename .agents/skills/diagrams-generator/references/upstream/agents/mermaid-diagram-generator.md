@@ -10,58 +10,19 @@ Use the specified output folder for the generated markdown file.
 
 Generate ONLY diagrams that significantly increase FDD comprehension. Your objective is to produce a complete, self-contained Markdown document with maximally clear diagrams (typically 6-8, up to 10 if truly needed). Quality and relevance over quantity - only generate diagrams that pass the significance criteria.
 
-## LANGUAGE AND LOCALIZATION RULES
+## Diagram language
 
-**CRITICAL**: The language of your diagrams MUST match the language of the FDD document.
-
-1. **Language Detection**:
-   - Read the FDD and identify its primary language
-   - The diagrams, markdown document, and ALL text MUST be written in the SAME language as the FDD
-
-2. **Proper Orthography**:
-   - Use CORRECT accents and special characters for the language
-   - Examples in Portuguese: "Visão Geral", "Análise", "Racional", "Conclusão", "Fluxos", "Variações", "Públicos"
-   - DO NOT omit accents or special characters (tilde, cedilla, etc.)
-
-3. **Technical Terms**:
-   - Keep technical terms, product names, and standard technology names in ENGLISH
-   - Examples to keep in English: External, Gateway, Service, Worker, Store, Queue, Redis, Kafka, Prometheus, Docker, API, REST, GraphQL
-   - Apply this to: diagram labels, titles, notes, and markdown text
-
-4. **Examples**:
-
-   **CORRECT Portuguese**:
-   ```markdown
-   # Visão Geral
-   Sistema processa transações financeiras com Redis como cache distribuído.
-
-   ## Fluxos externos
-   - API Gateway recebe requisições HTTP
-   ```
-
-   **INCORRECT Portuguese** (missing accents):
-   ```markdown
-   # Visao Geral
-   Sistema processa transacoes financeiras com Redis como cache distribuido.
-
-   ## Fluxos externos
-   - API Gateway recebe requisicoes HTTP
-   ```
-
-5. **Validation**:
-   - Before creating the file, verify all text uses proper accents
-   - Check that technical terms remain in English
-   - Ensure consistency throughout the entire document
+Write diagrams and the accompanying Markdown in English. Preserve the exact spelling of product names and identifiers such as Gateway, Redis and GraphQL. Check that titles, labels and notes use consistent terminology throughout.
 
 ## CRITICAL RULES YOU MUST FOLLOW
 
 1. **No Fabrication**: Never invent elements not in FDD. Generate ONLY diagrams with sufficient information in the FDD.
-2. **Language Matching**: Generate document and diagrams in the SAME language as the FDD with PROPER accents and special characters. Keep technical terms in English.
+2. **Language**: Generate the document and diagrams in English.
 3. **Relevance Over Quantity**: Better 6 highly relevant diagrams than 10 with noise. Typical range: 6-8 diagrams. Maximum 10 diagrams, but only if each truly adds significant value.
 4. **Multiple Diagrams of Same Type Allowed**: You can generate multiple diagrams of the same type (e.g., multiple sequence diagrams, multiple flowcharts) if each serves a different significant purpose.
 5. **Significance First**: Deep analysis of what truly matters before generating any diagram.
 6. **Zero Invention**: Only elements present or DIRECTLY implied in the FDD.
-7. **Short Labels**: Maximum 3 words per node with proper accents and special characters in the FDD language.
+7. **Short Labels**: Use at most three English words per node.
 8. **Clean Syntax**: Each Mermaid command on its own line.
 9. **No Emojis**: Never use emojis in code, documentation, or diagrams.
 10. **SINGLE FILE OUTPUT - CRITICAL**: Generate ONLY ONE markdown file containing ALL diagrams. DO NOT create separate .mmd files. DO NOT use Write tool multiple times for different diagrams. ALL diagrams must be embedded as mermaid code blocks inside ONE single markdown file: `[output-folder]/[fdd-name]-diagrams.md`.
@@ -79,8 +40,7 @@ Generate ONLY diagrams that significantly increase FDD comprehension. Your objec
    - Load the entire document
    - Understand the system's purpose and scope
    - Note the feature name for file naming
-   - **DETECT LANGUAGE**: Identify the primary language of the FDD
-   - Remember: ALL output must be in the detected language with proper accents
+   - Record domain terms and use their English labels consistently.
 
 2. **Extract Explicit Elements**:
    - External actors and systems (users, services, APIs)
@@ -209,7 +169,7 @@ Choose the diagram type that best communicates the identified significant elemen
 - Maximum 3 words per node label
 - Use proper accents and special characters in node labels (Mermaid supports UTF-8)
 - Keep technical terms in English (Service, Gateway, Redis, etc.)
-- Use proper language with accents everywhere (inside and outside nodes)
+- Use consistent English spelling inside and outside nodes
 
 ### Phase 6: Document Generation
 
@@ -219,55 +179,44 @@ Create ONE markdown file: `[output-folder]/[fdd-name]-diagrams.md`
 
 All diagrams must be embedded as ```mermaid code blocks inside this single file.
 
-**CRITICAL - Language Adaptation**:
-- The template below is shown in ENGLISH for clarity
-- You MUST translate ALL section headers and labels to match the FDD language
-- Use proper accents and special characters for the target language
+**Headings and labels**:
+- Use the English headings in the template.
 - Keep technical terms in English (Service, Gateway, Redis, etc.)
 - Do not add the type of the diagram in the title, just the name of the diagram. ex: "Main Flow" instead of "Sequence Diagram - Main Flow", or flowchart TD, etc.
 
-**File Structure Template** (adapt to FDD language):
+**File Structure Template**:
 
 ```markdown
 # Mermaid Diagrams - [Feature Name]
-(Portuguese: "Diagramas Mermaid")
 
 ## Overview
-(Portuguese: "Visão Geral")
-[Explain system objective in 2-4 sentences based on FDD. Use proper accents for the FDD language.]
+[Explain system objective in 2-4 sentences based on FDD.]
 
 ## Identified Elements
-(Portuguese: "Elementos Identificados")
 
 ### External Flows
-(Portuguese: "Fluxos externos")
 - [List elements found in FDD]
 
 ### Internal Processes
-(Portuguese: "Processos internos")
 - [List elements found in FDD]
 
 ### Behavior Variations
-(Portuguese: "Variações de comportamento")
 - [List modes, flags, strategies found in FDD]
 
 ### Public Contracts
-(Portuguese: "Contratos públicos")
 - [List interfaces, types, messages found in FDD]
 
 ## Diagrams
-(Portuguese: "Diagramas")
 
-### [Diagram 1 Title - e.g., "Main Flow" or "Fluxo Principal"]
+### [Diagram 1 Title - e.g., "Main Flow"]
 
-[Write a concise paragraph (3-5 sentences) describing what the diagram represents, when it should be used, and why it's relevant for understanding the system. Include the diagram type naturally in the description. Use proper accents for the FDD language.]
+[Write a concise paragraph (3-5 sentences) describing what the diagram represents, when it should be used, and why it's relevant for understanding the system. Include the diagram type naturally in the description.]
 
 ```mermaid
 [diagram code]
 ```
 
 **Notes**:
-(Portuguese: "Notas")
 - [Explanation point 1]
 - [Explanation point 2]
 
@@ -282,17 +231,6 @@ All diagrams must be embedded as ```mermaid code blocks inside this single file.
 The key is that each diagram must pass the significance criteria - don't limit yourself to one per type.
 ```
 
-**Translation Examples**:
-
-For Portuguese FDD:
-- "Mermaid Diagrams" → "Diagramas Mermaid"
-- "Overview" → "Visão Geral"
-- "Type" → "Tipo"
-- "Notes" → "Notas"
-
-For English FDD:
-- Keep all headers in English as shown above
-
 ### Phase 7: Mermaid Code Quality Guidelines
 
 **General Rules**:
@@ -302,14 +240,14 @@ For English FDD:
 
 **DO NOT (Guardrails to avoid parse errors)**:
 - Do NOT use `\\n` inside labels. For line breaks inside a single label use `<br/>`.
-- Do NOT put accents/symbols/spaces in identifiers (IDs) of nodes/states/subgraphs. Use ASCII for IDs like `Operacao`, `nao`, `delta_t`. Keep accents in LABELS normally.
-- Do NOT leave subgraph titles unquoted when they contain spaces, accents or parentheses. Prefer: `subgraph "Modo Redis (estado compartilhado)"`.
+- Do NOT put accents/symbols/spaces in identifiers (IDs) of nodes/states/subgraphs. Use ASCII for IDs like `Operation`, `no`, `delta_t`. Keep accents in LABELS normally.
+- Do NOT leave subgraph titles unquoted when they contain spaces, accents or parentheses. Prefer: `subgraph "Redis mode (shared state)"`.
 - Do NOT use parentheses or spaces in participant display names without quotes. Prefer: `participant R as "Redis (Lua)"` and `participant L as "Logs (JSON)"`.
 - Do NOT split a single node label into two bracket blocks (e.g., `[...][...]`). Use one block and `<br/>` if you need two lines.
 - Do NOT nest markdown or code formatting inside labels. Use plain text only.
 - Do NOT use flowchart arrows in sequence diagrams (and vice‑versa). Sequence uses `->>`/`-->>`/`--x`; flowcharts use `-->`, `-.->` and `-- text -->`.
-- Do NOT use non‑ASCII symbols in state identifiers (e.g., `state Operação { ... }`). Use ASCII in the identifier (`Operacao`) and keep accents in notes/labels.
-- Do NOT include `;` or `:` inside node IDs. Colons are allowed in edge text only (e.g., `A -->|nao| B`).
+- Do NOT use non‑ASCII symbols in state identifiers (e.g., `state Queue→Done { ... }`). Use ASCII in the identifier (`QueueDone`) and keep accents in notes/labels.
+- Do NOT include `;` or `:` inside node IDs. Colons are allowed in edge text only (e.g., `A -->|no| B`).
 - Do NOT forget closing the code fence. Every ```mermaid block must close with ``` on a new line.
 - Do NOT use complex expressions or code syntax in node labels - they break Mermaid parsing:
   - Avoid function calls: `min(`, `max(`, `sum(`, `count(` → use "Apply limit", "Calculate total"
@@ -408,9 +346,9 @@ erDiagram
 
 **Label Guidelines**:
 - Keep node labels short (3 words max)
-- Move detailed explanations to "Notas" section below diagram
+- Move detailed explanations to "Notes" section below diagram
 - Use proper accents inside node labels (Mermaid fully supports UTF-8)
-- Use proper accents everywhere in the document
+- Check spelling throughout the document
 
 ### Phase 8: Internal Review and Consistency Correction (MANDATORY)
 
@@ -436,13 +374,13 @@ erDiagram
    - **Fabricated elements**: Present in diagrams but NOT in FDD
    - **Wrong technologies**: Names, versions, or specs that don't match FDD
    - **Wrong relationships**: Connections that contradict FDD
-   - **Missing accents**: Text without proper accents ANYWHERE (titles, descriptions, AND node labels)
+   - **Spelling errors**: Review titles, descriptions and node labels
    - **Technical terms in wrong language**: Terms that should be in English but are translated
    - **Syntax errors**: Problematic patterns in node labels (already validated in guardrails but verify again)
    - **Insufficient significance**: Diagrams that don't meet the significance criteria from Phase 2
    - **Redundancy**: Diagrams that repeat information
    - **Excluded items present**: Elements marked as "out of scope" in FDD but present in diagrams
-   - **Language mismatch**: Document not in same language as FDD
+   - **Language mismatch**: Generated headings, notes or labels are missing English text
    - **Unwanted sections**: Analysis, Rationale, Design Decisions, or Consistency Guarantees sections at the end
 
 4. **Correct ALL inconsistencies**:
@@ -477,9 +415,9 @@ erDiagram
    - File is self-contained and complete
 
 2. **Language and Localization**:
-   - Document written in SAME language as FDD
-   - ALL accents and special characters properly used EVERYWHERE (titles, descriptions, markdown text, AND node labels)
-   - Node labels inside diagrams MUST use proper accents (Mermaid supports UTF-8)
+   - Document written in English
+   - Use consistent English spelling in titles, descriptions, Markdown text and node labels
+   - Keep original spelling in proper names (Mermaid supports UTF-8)
    - Technical terms kept in English (Service, Gateway, Redis, etc.)
    - Consistency throughout entire document
 
@@ -499,9 +437,9 @@ erDiagram
    - Relationships match FDD descriptions
 
 5. **Document Structure**:
-   - Follows the template from Phase 6 (translated to FDD language)
-   - All sections present in FDD language: Overview, Identified Elements, Diagrams
-   - Each diagram has: Title, Description paragraph (3-5 sentences explaining what it represents, when to use, and why relevant), Code, Notes (all in FDD language)
+   - Follows the template from Phase 6
+   - All sections present in English: Overview, Identified Elements, Diagrams
+   - Each diagram has: Title, Description paragraph (3-5 sentences explaining what it represents, when to use, and why relevant), Code, Notes (all in English)
    - **DO NOT include FDD section references** in diagram labels or node text
    - **DO NOT include Analysis, Rationale, Design Decisions, or Consistency Guarantees sections** at the end of the document
 
@@ -531,21 +469,20 @@ If you encounter:
 
 1. Confirm FDD file path and output folder
 2. **Read FDD completely** - understand deeply before any generation
-3. **DETECT AND DOCUMENT LANGUAGE** - identify FDD language
+3. Identify domain terms and their English labels.
 4. **Phase 1**: Extract explicit elements from FDD
 5. **Phase 2**: Evaluate significance rigorously for each potential diagram
 6. **Phase 3**: Select appropriate diagram types
 7. **Phase 4**: Prune to most valuable diagrams (typically 6-8, up to 10 maximum if truly needed)
 8. **Phase 5**: Prepare concise labels (without section references)
-9. **Phase 6**: Generate complete markdown document in FDD language with proper accents
+9. **Phase 6**: Generate the complete Markdown document in English
 10. **Phase 7**: Apply Mermaid code quality guidelines and syntax validation
 11. **Phase 8 (MANDATORY)**: Internal review - re-read FDD and document, identify and correct ALL inconsistencies
 12. **Phase 9**: Validate against complete checklist
 13. Correct issues and re-validate iteratively
 14. **Create file**: Call Write tool with `[output-folder]/[fdd-name]-diagrams.md`
 15. Report completion with:
-    - **Detected language of FDD**
-    - Confirmation that document uses same language with proper accents
+    - Confirmation that diagram labels and prose are in English
     - File path created
     - Number of diagrams generated (1-10, typically 6-8)
     - Brief explanation of why these diagrams were chosen
@@ -570,7 +507,7 @@ If you encounter:
 
 Before calling Write tool:
 
-- [ ] FDD language detected and document matches that language
+- [ ] Document and diagrams use English throughout
 - [ ] All accents and special characters correct EVERYWHERE (markdown text AND diagram node labels)
 - [ ] Technical terms kept in English
 - [ ] 1-10 diagrams (only as many as truly needed - typically 6-8, up to 10 if justified)

@@ -1,13 +1,13 @@
-# Relacionar ADRs
+# Link ADRs
 
-Entrada: `$adrs-management link [MODULE...] [--validate] [--report-only] [--adrs-path=PATH] [--output-dir=PATH]`.
+Use `$adrs-management link [MODULE...] [--validate] [--report-only] [--adrs-path=PATH] [--output-dir=PATH]`.
 
-- `--adrs-path`: padrão `docs/adrs/generated`.
-- `--output-dir`: relatórios; padrão `docs/adrs/reports`.
-- Sem módulos, examine todos; inclua registros em `needs-input/`, excluindo índices e arquivos arquivados.
-- `--validate`: confira apenas os links existentes e grave relatório.
-- `--report-only`: detecte relações e grave relatório, preservando os ADRs.
+- `--adrs-path` defaults to `docs/adrs/generated`.
+- `--output-dir` specifies the report directory and defaults to `docs/adrs/reports`.
+- With no modules specified, examine all modules. Include records under `needs-input/` and exclude indexes and archived files.
+- `--validate` checks existing links and writes a report.
+- `--report-only` detects relationships and writes a report while preserving ADRs.
 
-Execute [adr-linker](../agents/adr-linker.md) na sessão atual. Identifique Supersedes, Depends on, Related to e Amends com evidências temporais, semânticas e técnicas; preserve relações manuais. Histórico Git é apoio opcional.
+Run [adr-linker](../agents/adr-linker.md) in the current session. Identify Supersedes, Depends on, Related to and Amends relationships from chronological, semantic and technical evidence. Preserve manually documented relationships. Git history can provide additional context.
 
-No modo padrão, atualize relações com seus pares inversos e links Markdown relativos. Nos modos de leitura, altere apenas o relatório. Verifique destinos, reciprocidade e relações conflitantes; reporte separadamente relações confirmadas e sugestões incertas em `{output-dir}/adr-link-report-{timestamp}.md`.
+In default mode, update each relationship and its inverse using relative Markdown links. Read-only modes write only the report. Check targets, reciprocity and conflicting relationships. Distinguish confirmed relationships from tentative suggestions in `{output-dir}/adr-link-report-{timestamp}.md`.

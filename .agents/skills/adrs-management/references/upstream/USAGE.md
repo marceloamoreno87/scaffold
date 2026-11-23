@@ -1,7 +1,7 @@
-# Uso local: adrs-management
+# Using adrs-management locally
 
-Este recurso é distribuído com o scaffold. Consulte [SKILL.md](../../SKILL.md) para operações, parâmetros e procedimentos.
+See [SKILL.md](../../SKILL.md) for the supported operations, parameters and procedures.
 
-Execute a skill pelo identificador `$adrs-management` no projeto. As referências deste diretório são locais e adaptadas para execução na sessão atual; não há instalação de marketplace ou plugin.
+Invoke `$adrs-management` in the project. The scaffold bundles these references for use in the current session without a marketplace or plugin installation.
 
-A origem histórica e a revisão de referência estão em `.codex/harness-sources.json`, na raiz do projeto.
+The repository's `.codex/harness-sources.json` records the upstream source and revision.

@@ -10,39 +10,9 @@ Each feature produces THREE files in a subfolder:
 
 ---
 
-## Complexity Levels
+## Choosing the depth of a spec
 
-Classify features before generating documents:
-
-| Complexity | Criteria |
-|------------|----------|
-| `trivial` | Single component, no API changes, no DB changes, no integrations |
-| `simple` | Few components, 1-10 endpoints, slight DB schema changes, no integrations |
-| `medium` | Multiple components, 11-30 endpoints, regular DB schema changes, basic integrations |
-| `complex` | Multiple layers, 30+ endpoints, complex DB migrations, external services |
-
-**Depth scaling by complexity:**
-
-| Section | trivial | simple | medium | complex |
-|---------|---------|--------|--------|---------|
-| 1. Overview | 2-3 paragraphs | 2-3 paragraphs | 3-4 paragraphs | 4-5 paragraphs |
-| 2. Architecture | 1-2 components | 2-4 components | 4-8 components | 8+ components |
-| 3. Decisions | 1 decision | 1-2 decisions | 2-4 decisions | 4-6 decisions |
-| 4. Components | 2-4 files | 4-6 files | 6-10 files | 10+ files |
-| 5. API Contracts | Skip | 1-2 endpoints | 3-5 endpoints | 5+ endpoints |
-| 6. Data Model | Skip | Basic schema | Full schema + indexes | Full schema + migration |
-| 7. Testing | Basic tests | Test files + functions | Comprehensive | Full test matrix |
-
-**Plan document scaling:**
-
-| Complexity | Phases | Steps | Description Detail |
-|------------|--------|-------|-------------------|
-| trivial | 1 | 1 | High-level (1-2 sentences) |
-| simple | 2 | 3 | High-level (1-3 sentences) |
-| medium | 3-4 | 4-5 | High-level (1-3 sentences) |
-| complex | 5-7 | 5-10 | High-level (1-3 sentences) |
-
----
+Cover the public surfaces, data changes, dependencies and failure modes present in the feature. A change to one command may need a precise compatibility example and a single implementation phase. A migration with multiple consumers needs an order of rollout, an owner for each state transition and a way to exercise each consumer. Use the sections below where they apply.
 
 ## SPEC Document Structure (7 Sections)
 
@@ -102,6 +72,8 @@ graph TD
 ```
 
 ### Section 3: Technical Decisions
+
+For a change that moves responsibility across modules, sketch how an actual caller would use the proposed interface. Name the owner of mutable state. When there are competing designs, compare their effects on the caller and on recovery after partial failure. Record the constraint or example that decided the choice.
 
 **Format:**
 
@@ -279,6 +251,8 @@ CREATE INDEX ix_table_field ON table_name(field);
 **1. Component Name** - High-level description of what needs to be done. Reference the spec for technical details.
 
 **2. Next Component** - Another high-level description...
+
+**Phase verification** - Name the consumer operation, expected result and contract item or check that shows this phase is ready.
 ```
 
 **Numbering:** Continuous across all phases (1, 2, 3, 4...)

@@ -1,10 +1,12 @@
 ---
 name: frontend-ui-design
-description: Avaliar visualmente uma interface do projeto com evidências de design, originalidade, acabamento e usabilidade.
+description: Evaluate a project interface using visual evidence for design, originality, polish, and usability.
 ---
 
-Leia [criteria.md](references/criteria.md) e o design do projeto em `docs/design/`, quando existir. Use `playwright-cli` para observar a tela e produzir evidências. Para criação ou evolução do design, consulte `design-system`; para jornadas simuladas, `screen-prototype`. Confira aderência ao `tokens.json` canônico, aos contratos dos componentes e aos estados definidos; registre divergências e contraste medido nos temas e viewports observados. Uma nota estética não demonstra acessibilidade ou aprovação funcional.
+Read the [criteria](references/criteria.md) and any project design in `docs/design/`. Use `playwright-cli` to observe the screen and collect evidence. Use `design-system` to create or evolve the design, and `screen-prototype` for simulated journeys. Check the UI against the canonical `tokens.json`, component contracts, and defined states. Record discrepancies and measured contrast for the themes and viewports examined. Accessibility and functional acceptance need evidence beyond an aesthetic score.
 
-Atribua notas de 1–10 com exemplos concretos para design, originalidade, acabamento e funcionalidade. O peso de design/originalidade é 2; o de acabamento/funcionalidade é 1. Registre a média ponderada e problemas acionáveis, incluindo responsividade, contraste, clipping e overlays.
+For a design critique, score design, originality, polish, and functionality from 1 to 10, with concrete examples. Weight design and originality at 2 each, and polish and functionality at 1 each. Report the weighted average and actionable issues, including responsiveness, contrast, clipping, and overlays.
 
-Se o design do projeto ainda não foi definido, informe essa ausência e avalie apenas critérios observáveis. Não transforme julgamento subjetivo em PASS de um contrato sem critério observável definido.
+When asked to match a visual reference, compare screenshots taken with the same state, viewport, scale, theme, data, and loaded fonts. Preserve the reference image and report differences by region. If pixel equality is required, use an image comparison tool with the agreed dimensions and tolerance and report the number of differing pixels. For visual inspection alone, identify the method and states examined.
+
+If the project design has yet to be defined, report that limitation and assess only observable criteria. A contract PASS requires an observable criterion.

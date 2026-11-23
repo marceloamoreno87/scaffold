@@ -112,7 +112,7 @@ Return a Markdown report named as **Component Deep Analysis Report** with these 
    - Redis - Caching layer
    ```
 
-6. **Afferent and Efferent Coupling** — Map the afferent and efferent coupling of the "components" (components in this context dependends on the programing paradigm and programming language. eg: for object-oriented programming can be the classes names, interfaces, etc. For Golang can be the Structs).
+6. **Afferent and Efferent Coupling** — Map incoming and outgoing dependencies for each component. What counts as a component depends on the language and programming paradigm. For example, use classes or interfaces in object-oriented code and structs where appropriate in Go.
 
    ```
    | Component | Afferent Coupling | Efferent Coupling | Critical |
