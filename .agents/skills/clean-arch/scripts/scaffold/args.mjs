@@ -55,6 +55,7 @@ function assignFlag(parsed, flag, value) {
   else if (flag === "--no-git") parsed.git = false;
   else if (flag === "--yes") parsed.yes = true;
   else if (flag === "--dry-run") parsed.dryRun = true;
+  else if (flag === "--harness") parsed.harness = true;
   else if (flag === "--force") parsed.force = true;
   else throw new Error(`Unknown flag: ${flag}.`);
 }

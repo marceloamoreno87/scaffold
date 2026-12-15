@@ -6,7 +6,7 @@ export function printDryRun(plan) {
   for (const file of listTemplateFiles(plan)) {
     console.log(`  ${file}`);
   }
-  console.log("  CLAUDE.md -> AGENTS.md");
+  console.log(plan.options.harness ? "  scaffold.config.json" : "  CLAUDE.md -> AGENTS.md");
 
   console.log("\nWould run:");
   for (const command of plan.commands) {

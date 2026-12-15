@@ -100,7 +100,7 @@ F02 depends on F01, and F03 depends on F02. Record acceptance criteria and open 
 
 ### 3. Choose the foundation and inspect the contract
 
-Suppose the team has chosen TypeScript/Fastify, PostgreSQL/Prisma, and Next.js. This is a choice **for this example**. The scaffold includes templates for this combination. If you choose another stack, include the necessary changes to environment and validation commands in the foundation milestone.
+Suppose the team has chosen TypeScript/Fastify, PostgreSQL/Prisma, and Next.js. This is a choice **for this example**. The scaffold includes a preset for this combination. For any other stack, `$stack-setup` uses its official generator and records the commands in `scaffold.config.json`. The rest of this guide stays the same.
 
 Harness setup checks the local files. To run this foundation, the machine also needs npm, the application dependencies, and access to a development PostgreSQL instance. For the browser journey, check that `playwright-cli` and Chromium are available. Ask the agent which command it used to verify each prerequisite. See [Environment and gates](harness.md#environment-and-gates).
 
@@ -224,7 +224,7 @@ Show what was integrated, which commands you ran, and what remains pending.
 
 **Check the integration.** Review overlaps in `AGENTS.md`, `.agents/`, `.codex/`, `docs/`, and `scripts/` across both sources. Preserve existing IDs and evaluation records. Run `./scripts/setup-codex.sh` in the integrated distribution and run the product's native tests. Record the result of each separately. If newly copied skills are missing from the current session, reopen Codex at the target project's root.
 
-The default scripts expect npm workspaces at `apps/backend/` and optionally `apps/web/`. A standalone CLI can be exercised through its executable and the team's existing tests. Record the real commands in the contract. For a backend on a different stack, document and verify during integration how each relevant gate will run. Record any unmet prerequisites and existing failures.
+Use `$stack-setup` to detect the stack and write `scaffold.config.json` with the commands the project already uses. It supports single packages, monorepos, libraries, and CLIs. Record any unmet prerequisites and existing failures.
 
 ### 2. Capture the current behavior
 
@@ -445,7 +445,7 @@ The standard cycle invokes implementation, evaluation, and targeted fixes for fi
 |---|---|---|
 | Preview the backend foundation | `$clean-arch Show the foundation generator's dry run for the F01 stack. Explain which generated files we would need to integrate into this checkout.` | A generation plan you can compare with the existing harness files. |
 | Assign backend responsibilities | `$clean-arch Trace F03's close-ticket operation. Identify where to validate input, enforce the ticket's closure rule, persist the change, and wire dependencies.` | A concrete path through the handler, entity, use case, repository, and composition root. |
-| Refactor backend structure | `$clean-arch Move ticket lookup into the backend query layer. Preserve its HTTP response and run the six backend gates.` | The lookup still returns the agreed response and the structural checks have recorded results. |
+| Refactor backend structure | `$clean-arch Move ticket lookup into the backend query layer. Preserve its HTTP response and run the project gates.` | The lookup still returns the agreed response and the structural checks have recorded results. |
 | Implement a foundation for inspection | `$implement-feature F01. Generate the approved foundation in a temporary directory, integrate the needed files, and verify startup and backend health.` | The harness still starts, and `impl-report.md` records what was integrated and exercised. |
 | Implement an ordinary feature before review | `$implement-feature F08. Implement the specified formatter. Exercise file and stdin input with default and JSON output, then hand off for review.` | The implementation report and an `implemented` entry ready for evaluation. |
 | Run the complete feature cycle | `$implement-and-evaluate F02. Deliver the specified ticket creation and lookup journey.` | A journal, implementation report, and evaluation report. The default budget is three correction cycles after the initial implementation. |
@@ -506,10 +506,12 @@ Run commands at the project root. For an existing project, consult the adaptatio
 |---|---|
 | `./scripts/setup-codex.sh` | After copying or integrating the harness. Validates local resources using Node.js and Bash. |
 | `node --test scripts/test/*.test.mjs` | Runs the harness tests. The project and feature contract define the product tests. |
-| `./scripts/init.sh` | Before working with the application. The default foundation prepares enabled services and prints local URLs. |
-| `node scripts/run-gates.mjs` | After creating the backend and installing dependencies. Runs TypeScript, ESLint, Dependency Cruiser, Architecture, Madge, and Knip. Before foundation setup, exit code 64 indicates missing prerequisites. |
+| `./scripts/init.sh` | Before working with the application. Runs the declared setup, starts the services, and prints local URLs. |
+| `node scripts/project.mjs test` | Runs the application tests. Add a kind such as `unit`, or `file <path>`. |
+| `node scripts/project.mjs verify` | After changing `scaffold.config.json`. Proves that the declared tests and gates work. |
+| `node scripts/run-gates.mjs` | Runs every declared quality gate. Before stack setup, exit code 64 indicates missing prerequisites. |
 | `node scripts/check-harness.mjs` | Checks the structure, references, and progress records, including entries marked `done`. |
-| `./scripts/stop.sh` | After working with the local application. When Prisma is enabled, `--clean` also removes the branch development database. Reserve this option for a disposable database whose removal is authorized. |
+| `./scripts/stop.sh` | After working with the local application. `--clean` also runs the declared clean steps, which may remove the branch development data. Reserve this option for disposable data whose removal is authorized. |
 
 For ports, migrations, worktrees, and statuses, consult the [operations reference](harness.md). For other skills, see the [design guide](design-workflow.md), [architecture procedures](../plugins.md), and [pstack examples](pstack.md). Project rules live in [AGENTS.md](../AGENTS.md).
 

@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, symlin
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { evaluationContext } from '../evaluation-context.mjs';
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'scaffold-harness-'));
@@ -26,16 +27,7 @@ test('init before scaffolding succeeds without generating app state', (t) => {
   assert.deepEqual(readdirSync(root).sort(), before);
 });
 
-test('environment resolves an unborn branch with the scaffold database namespace', (t) => {
-  const root = fixture(t);
-  const result = spawnSync('bash', ['-c', 'source scripts/resolve-env.sh; printf "%s\\n" "$APP_DB_NAME"'], {
-    cwd: root, encoding: 'utf8',
-  });
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /scaffold_main/);
-});
-
-test('backend gates fail before scaffolding without invoking or downloading tools', (t) => {
+test('gates fail before stack setup without invoking or downloading tools', (t) => {
   const root = fixture(t);
   const bin = join(root, 'bin');
   mkdirSync(bin);
@@ -46,7 +38,7 @@ test('backend gates fail before scaffolding without invoking or downloading tool
     env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, HARNESS_TEST_MARKER: marker },
   });
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /scaffold|backend/i);
+  assert.match(result.stderr, /stack-setup/);
   assert.equal(existsSync(marker), false);
 });
 
@@ -94,7 +86,9 @@ test('setup checks the evaluation behind a completed feature in the copied scaff
   const reportPath = join(directory, filename);
   mkdirSync(join(copy.root, directory));
   const feature = {
+    name: 'Export', priority: 1, wave: 1,
     status: 'done', cycles: 0, dependencies: [],
+    started_at: '2026-05-02T14:00:00Z', updated_at: '2026-05-02T14:30:00Z',
     completed_at: '2026-05-02T14:30:00Z', failure_reason: null, report_path: reportPath,
   };
   function saveProgress(overrides = {}) {
@@ -108,11 +102,29 @@ test('setup checks the evaluation behind a completed feature in the copied scaff
     assert.notEqual(result.status, 0, result.stdout);
     assert.match(result.stderr, pattern);
   }
+  writeFileSync(join(copy.root, 'docs/PRD.md'), '# PRD\n\nThe export completes.\n');
+  writeFileSync(join(copy.root, directory, 'contract.md'), [
+    '# Contract: Export', '', '## Quality gates', '',
+    '- **Harness tests** — `node --test` — all harness tests pass.', '',
+    '## Coverage Manifest', '', '| PRD Acceptance Criterion | Covered by |', '|---|---|',
+    '| The export completes | CLI-EXPORT-01 |', '', '## CLI', '',
+    '#### `CLI-EXPORT-01` — export', '', '- given: valid input', '- when: export',
+    '- then:', '  - output exists', '',
+  ].join('\n'));
+  const context = evaluationContext('F01', copy.root);
   const report = [
     '# Eval Report — F01 Export', '', '**Status:** `clean`',
+    `**Commit:** \`${context.commit}\``,
+    `**Implementation SHA-256:** \`${context.implementation_sha256}\``,
+    `**Contract SHA-256:** \`${context.contract_sha256}\``,
+    `**PRD SHA-256:** \`${context.prd_sha256}\``,
     '**Items:** `1` PASS · `0` FAIL · `0` BLOCKED · `0` MANUAL · `0` SKIPPED (out of `1`)',
     '**ACs:** `1` ✓ verified · `0` ✗ failed · `0` ⊘ undetermined (out of `1`)', '',
-    '---', '', '## Items', '', '#### `CLI-EXPORT-01`', '**Verdict:** PASS',
+    '---', '', '## Quality gates', '', '- ✓ `Harness tests` — exit `0` — `node --test`', '',
+    '## Coverage Manifest', '', '| AC (verbatim from PRD) | Mark | Items |', '|---|---|---|',
+    '| The export completes | ✓ verified | `CLI-EXPORT-01` |', '',
+    '## Items', '', '### CLI', '', '#### `CLI-EXPORT-01` — export', '', '**Verdict:** PASS', '',
+    '**Evidence**', '', '<details>', '', 'export completed', '', '</details>', '',
   ].join('\n');
   const reportFile = join(copy.root, reportPath);
   saveProgress();
@@ -122,9 +134,9 @@ test('setup checks the evaluation behind a completed feature in the copied scaff
   writeFileSync(reportFile, report.replace('`clean`', '`pending`') + '\n**Status:** `clean`\n');
   checkFailure(/F01.*clean/);
   writeFileSync(reportFile, report.replace('`1` PASS', '`0` PASS').replace('`0` MANUAL', '`1` MANUAL'));
-  checkFailure(/F01.*Items/);
+  checkFailure(/F01.*item/i);
   writeFileSync(reportFile, report.replace('`1` ✓ verified', '`0` ✓ verified'));
-  checkFailure(/F01.*ACs/);
+  checkFailure(/F01.*(?:ACs|acceptance criterion)/i);
   writeFileSync(reportFile, report);
   saveProgress({ report_path: join('docs/F02-other', filename) });
   checkFailure(/F01.*report_path/);
@@ -136,6 +148,10 @@ test('setup checks the evaluation behind a completed feature in the copied scaff
   const valid = runPortableSetup(copy);
   assert.equal(valid.status, 0, valid.stderr);
   assert.equal(existsSync(copy.marker), false);
+  writeFileSync(join(copy.root, 'scripts/source-change.mjs'), 'export const changed = true;\n');
+  checkFailure(/Implementation SHA-256/);
+  rmSync(join(copy.root, 'scripts/source-change.mjs'));
+  assert.equal(runPortableSetup(copy).status, 0);
 });
 
 test('a copied scaffold creates a design kit without plugin or download tools', (t) => {

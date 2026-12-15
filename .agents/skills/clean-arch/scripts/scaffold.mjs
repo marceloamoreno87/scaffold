@@ -7,7 +7,9 @@ import { runScaffoldPlan } from "./scaffold/runner.mjs";
 
 async function main() {
   const parsed = parseArgs(process.argv.slice(2));
-  const options = await collectOptions(parsed);
+  const options = { ...await collectOptions(parsed), harness: parsed.harness };
+  // The harness repository already exists and runs its own gates after setup.
+  if (options.harness) Object.assign(options, { git: false, gates: false });
   const plan = createScaffoldPlan(options);
 
   if (options.dryRun) {

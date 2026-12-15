@@ -17,6 +17,10 @@ Placeholders are written as `<like-this>`. Lists with no entries collapse to a s
 
 **Run:** `<ISO-timestamp>`
 **Branch:** `<git branch>`
+**Commit:** `<HEAD sha or unavailable>`
+**Implementation SHA-256:** `<hash of current non-document project files>`
+**Contract SHA-256:** `<contract.md hash>`
+**PRD SHA-256:** `<PRD hash>`
 **Status:** `clean | fail | fail (gate <name>) | pending | aborted at step <N> | aborted at item <ID>: <reason>`
 **Items:** `<P>` PASS · `<F>` FAIL · `<B>` BLOCKED · `<M>` MANUAL · `<S>` SKIPPED (out of `<total>`)
 **ACs:** `<V>` ✓ verified · `<X>` ✗ failed · `<U>` ⊘ undetermined (out of `<total>`)
@@ -83,7 +87,7 @@ Per-gate result, in document order from the contract's `## Quality gates` sectio
 - ✗ `<path>` — `<reason>`
 
 ### Configuration
-- ✓ `<key>` — set to `<value>` (compatible with contract: `<expectation>`)
+- ✓ `<key>` — set to `<non-secret value or [REDACTED]>` (compatible with contract: `<expectation>`)
 - ✗ `<key>` — `<reason>`
 
 ### External dependencies
@@ -188,7 +192,7 @@ For `fail (gate <name>)` aborts, include the failed gate's command, exit code, a
 
 - **Run-id format**: ISO 8601 normalized to filename-safe form, e.g., `2026-04-28T17-32-04Z`. The same string appears in the filename, the `**Run:**` line, the ephemeral DB name (`eval_<feature-id>_<run-id>`), and the tmpdir (`evaluator-<feature-id>-<run-id>`). `<feature-id>` follows the marker definition pinned in SKILL.md Step 3 (lowercased `F<N>` prefix).
 - **Item ordering inside a surface**: document order from `contract.md`. Do not re-sort by verdict.
-- **Evidence collapse**: always wrap raw evidence in `<details>` so the report is skimmable at the headline. Trim bodies to the parts that matter for the asserted bullets — full request / response dumps add noise.
+- **Evidence collapse**: always wrap raw evidence in `<details>` so the report is skimmable at the headline. Trim bodies to the parts that matter for the asserted bullets — full request / response dumps add noise. Pass captured text through `node scripts/redact.mjs` before saving it.
 - **Defensive insight threshold**: ≥ 80 % of *executed* items (not counting BLOCKED, MANUAL, SKIPPED) failing with the same root-cause pattern. Compute on actually-executed items only.
 - **Cross-run diffability**: `diff` between two timestamped reports should highlight only what truly changed. Keep section headings, table column order, and bullet shapes byte-stable across runs.
 - **Chat summary projection**: header lines verbatim, then a `## Failures` section listing each `✗` AC (one line: AC verbatim, mark, item IDs with short reason) and each FAIL / BLOCKED item (one line: ID, title, one-line root cause), then `Report: <relative path>`. Nothing else.

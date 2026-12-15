@@ -1,6 +1,6 @@
 # Scaffold
 
-This repository provides a development harness for Codex. Product requirements and milestones will be defined when a project adopts the scaffold.
+This repository provides a development harness for Codex. It supports any language, framework, and repository layout, including monorepos. Product requirements and milestones will be defined when a project adopts the scaffold.
 
 **Start with the [development guide](docs/development-guide.md).** Follow the [new project](docs/development-guide.md#new-project) or [existing project](docs/development-guide.md#existing-project) walkthrough from the first request through evaluation.
 
@@ -11,7 +11,9 @@ This repository provides a development harness for Codex. Product requirements a
 - [Local architecture and analysis skills](plugins.md)
 - [Feature progress](docs/prd_progress.json)
 
-Check the scaffold from the repository root.
+## Check the scaffold
+
+Run from the repository root.
 
 ```bash
 node scripts/check-harness.mjs
@@ -19,6 +21,26 @@ node --test scripts/test/*.test.mjs
 ./scripts/init.sh
 ```
 
-To get started, describe the product and its first milestone to Codex or use `$prd-writer`.
+## Run and test the application
+
+Ask Codex to use `$stack-setup` first. It chooses a stack with you, or detects the one already in the repository, then generates what is missing and records every command in `scaffold.config.json`. The commands below stay the same for any stack.
+
+| Task | Command |
+|---|---|
+| Start the environment | `./scripts/init.sh` |
+| Stop the environment | `./scripts/stop.sh` |
+| Run all tests | `node scripts/project.mjs test` |
+| Run all quality gates | `node scripts/run-gates.mjs` |
+| List the project's commands | `node scripts/project.mjs show` |
+
+See [Testing](AGENTS.md#testing) for unit, integration, and single-test commands. The [configuration reference](.agents/skills/stack-setup/references/configuration.md) describes each field.
+
+## Contribute
+
+Follow the [Git policy](AGENTS.md#git-policy) and check the known [pitfalls](AGENTS.md#pitfalls). `AGENTS.md` is a living document: when an agent repeats a mistake, record the correction there.
+
+## Get started
+
+To start a product, describe it and its first milestone to Codex or use `$prd-writer`. To adopt the scaffold in existing code, use `$stack-setup`.
 
 To investigate a regression in existing code, use `$verify-change`. The harness guide includes [reproduction, compatibility, and performance examples](docs/harness.md#investigate-a-change).

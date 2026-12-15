@@ -4,14 +4,17 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
 const NPX = process.platform === "win32" ? "npx.cmd" : "npx";
+const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
+const LOCAL = "--no-install";
 
 const GATES = [
-  ["TypeScript", NPX, ["tsc", "--noEmit", "-p", "tsconfig.json"]],
-  ["ESLint", NPX, ["eslint", ".", "--max-warnings=0"]],
-  ["Dependency Cruiser", NPX, ["depcruise", "src", "--config", ".dependency-cruiser.cjs"]],
-  ["Architecture", NPX, ["tsx", "scripts/check-architecture.ts"]],
-  ["Madge", NPX, ["madge", "--circular", "--extensions", "ts", "--json", "src"]],
-  ["Knip", NPX, ["knip"]],
+  ["TypeScript", NPX, [LOCAL, "tsc", "--noEmit", "-p", "tsconfig.json"]],
+  ["ESLint", NPX, [LOCAL, "eslint", ".", "--max-warnings=0"]],
+  ["Tests", NPM, ["test", "--if-present"]],
+  ["Dependency Cruiser", NPX, [LOCAL, "depcruise", "src", "--config", ".dependency-cruiser.cjs"]],
+  ["Architecture", NPX, [LOCAL, "tsx", "scripts/check-architecture.ts"]],
+  ["Madge", NPX, [LOCAL, "madge", "--circular", "--extensions", "ts", "--json", "src"]],
+  ["Knip", NPX, [LOCAL, "knip"]],
 ];
 
 function resolveTargetDir() {

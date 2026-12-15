@@ -24,8 +24,26 @@
 - Error messages must include the offending value and expected shape.
 - Comments explain why, not what.
 
-## Tests And Logs
+## Tests
 
-- Every new backend function gets a test; bug fixes get a regression test.
-- Mock external I/O with named fake classes, not inline stubs.
+Run from the repository root. Each command runs once and exits.
+
+| Run | Command |
+|---|---|
+| All | `npm test` |
+| Affected by uncommitted changes | `npm --workspace ./apps/backend test -- --changed` |
+| Unit, in memory | `npm --workspace ./apps/backend test -- src/domain src/usecase` |
+| Integration | `npm --workspace ./apps/backend test -- src/infra` |
+| One file | `npm --workspace ./apps/backend test -- src/<path>.spec.ts` |
+| By name | `npm --workspace ./apps/backend test -- src/<path>.spec.ts -t "<name>"` |
+
+- Run `./scripts/init.sh` first when an integration test needs a service.
+- While editing, run the affected tests. Run everything before a pull request or after a broad change.
+- `--changed` and an unmatched `-t` exit 0 without running tests. Confirm that the expected tests ran.
+- Test business rules, edge cases, error handling, and critical flows. Bug fixes get a regression test.
+- Leave library validation, framework behavior, and trivial formatters untested. Cover simple CRUD with integration tests.
+- Place `<file>.spec.ts` beside its source. Replace external I/O with named fake classes, not inline stubs.
+
+## Logs
+
 - Use structured JSON for observability logs and plain text for CLI output.

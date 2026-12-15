@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { destinationFor, walk } from "./templates.mjs";
+import { destinationFor, providedByHarness, walk } from "./templates.mjs";
 
 const EXECUTABLE = new Set([
   "scripts/init.sh",
@@ -46,7 +46,9 @@ function writeGroup(plan, group, created, options) {
   const sourceDir = join(plan.templateDir, group);
   for (const source of walk(sourceDir)) {
     const relativePath = source.slice(sourceDir.length + 1);
-    const destination = join(plan.target, destinationFor(group, relativePath));
+    const file = destinationFor(group, relativePath);
+    if (providedByHarness(plan, file)) continue;
+    const destination = join(plan.target, file);
     writeTemplateFile(plan, source, destination, created, options);
   }
 }

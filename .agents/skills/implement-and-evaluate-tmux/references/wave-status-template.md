@@ -143,5 +143,5 @@ Same as `/implement-and-evaluate`'s final-verdict status, plus `timeout` (added 
 - **Failed teams render the detail block in lexicographic order by feature ID** so the same wave run is byte-stable across two consecutive renders (idempotent write).
 - **Successful teams never get a detail block.** The PR URL + journal path is enough — anything more is rot waiting to happen as the PR evolves.
 - **Worktrees preserved section omits the heading entirely when empty.** `*(none)*` is reserved for sub-bullets, not whole sections.
-- **`Re-run` lines** for failed teams ALWAYS use `cd <worktree>` first, so the user lands in the correct branch with the correct DB / port offsets from `resolve-env.sh`. Re-running from the main repo would hit a different branch's environment.
+- **`Re-run` lines** for failed teams ALWAYS use `cd <worktree>` first, so the user lands in the correct branch with the correct DB / port offsets from `scaffold.config.json`. Re-running from the main repo would hit a different branch's environment.
 ```

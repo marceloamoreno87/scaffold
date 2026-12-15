@@ -89,6 +89,12 @@ if [ -n "$tail_override" ]; then
     ie_input="$ie_input $tail_override"
 fi
 
+feature_docs="docs/${feature_id}-${feature_slug}"
+previous_journal=""
+if [ -d "$feature_docs" ]; then
+    previous_journal="$(ls -1t "$feature_docs"/orchestration-*.md 2>/dev/null | head -n1)"
+fi
+
 # Run codex interactively in this pane so the user can watch.
 # The child inherits the configured Codex permissions; no permission bypass flags.
 # Note: this script never enables `set -e` (only `-uo pipefail` at the top), so
@@ -106,7 +112,6 @@ pr_url=""
 cycles=""
 
 # Find the most recent orchestration-*.md in the feature's docs folder.
-feature_docs="docs/${feature_id}-${feature_slug}"
 if [ -d "$feature_docs" ]; then
     journal="$(ls -1t "$feature_docs"/orchestration-*.md 2>/dev/null | head -n1)"
 fi
@@ -150,11 +155,13 @@ else
     abort_reason="journal-not-found"
 fi
 
-# Map non-zero codex exit to aborted if no journal status was recovered.
-if [ -z "$status_value" ] || [ "$status_value" = "aborted" ]; then
-    if [ "$codex_exit" -ne 0 ] && [ -z "$abort_reason" ]; then
-        abort_reason="codex-exit-${codex_exit}"
-    fi
+# A journal from an earlier run is never evidence for this execution.
+if [ "$codex_exit" -ne 0 ]; then
+    status_value="aborted"
+    abort_reason="codex-exit-${codex_exit}"
+elif [ -n "$journal" ] && [ "$journal" = "$previous_journal" ]; then
+    status_value="aborted"
+    abort_reason="journal-not-created-for-run"
 fi
 
 # --- Final write ---

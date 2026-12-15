@@ -2,7 +2,14 @@ import { readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 export function listTemplateFiles(plan) {
-  return plan.groups.flatMap((group) => filesForGroup(plan, group));
+  const files = plan.groups.flatMap((group) => filesForGroup(plan, group));
+  return files.filter((file) => !providedByHarness(plan, file));
+}
+
+// The harness owns its instructions and scripts. The generator adds only the application.
+export function providedByHarness(plan, file) {
+  if (!plan.options.harness) return false;
+  return ["AGENTS.md", "README.md", ".gitignore"].includes(file) || file.startsWith("scripts/");
 }
 
 export function filesForGroup(plan, group) {

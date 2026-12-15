@@ -161,7 +161,7 @@ One block per cycle in chronological order. Each block carries the data the cycl
 
 *(Present only when the user passed `keep eval env` AND the run did not finish `success`. Lists the connection details from the post-finalize evaluator re-run plus the explicit cleanup command.)*
 
-- DB URL: `<postgres://...>`
+- DB URL: `<redacted-url>`
 - Service URLs: `<list>`
 - Tmpdir: `<path>`
 - Cleanup: `<one-line shell command the user can run later to drop the DB and rm the tmpdir>`
