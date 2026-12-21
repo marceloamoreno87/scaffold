@@ -33,3 +33,17 @@ Exit 1 lists overlapping claims. Split those tasks into sequential batches and r
 Exit 2 requires a corrected plan. Only proceed on exit 0. Recheck whenever scope changes.
 Comparison ignores case and normalizes Unicode. Resolve symlink aliases before declaring paths.
 This checks declarations only. Keep worktrees isolated and review actual diffs before merging.
+
+## Plan bounded batches
+
+Before dispatch, run `node scripts/plan-wave.mjs <plan.json> 2` with the actual available
+worker limit in place of 2. Use the array above and optionally add `"dependsOn":["F03"]`
+to F05 to require F03 first. Include all pending prerequisites. Omit completed prerequisites
+only after verifying their evidence and presence in the common base.
+
+The planner returns ordered batches of IDs. It prefers input order among eligible tasks,
+defers overlapping writes and exits 2 without a plan on invalid input or cycles.
+For each batch, check its write claims separately as above and assign one isolated worker
+per ID. Wait for all tasks to pass evaluation and integrate their outputs into the next
+base before continuing. Stop on failure or changed scope and replan remaining work.
+The planner neither starts workers nor authorizes merges.
