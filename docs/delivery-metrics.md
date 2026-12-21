@@ -1,0 +1,29 @@
+# Monthly delivery metrics
+
+Export closed PRs for one repository and target branch. Keep the export time and filter
+with the report. A partial export or a month still in progress gives partial counts.
+
+```sh
+repo=marceloamoreno87/scaffold
+gh api --paginate "repos/$repo/pulls?state=closed&base=main&per_page=100" > pages.jsonl &&
+  jq -s '[.[][] | {number, created_at, merged_at}]' pages.jsonl > pulls.json &&
+  node scripts/delivery-metrics.mjs "$repo" 2026-12 pulls.json
+```
+
+For CI metrics, append an evidence.json path to the Node command. Supply a JSON array
+of [verified harness records](harness-evidence.md) from all attempts for these PRs,
+including attempts before the merge month. Archive them before artifacts expire.
+The CLI checks record shape and identity. Verify provenance separately.
+
+- merged counts unique PRs merged in the UTC month. Duplicate PR numbers fail.
+- integrationSeconds reports nearest-rank p50 and p95 from PR creation to merge.
+  This includes review and waiting time. Empty periods return null percentiles.
+- failureRate divides failed attempts by successes plus failures. Duplicate attempt
+  URLs count once. Conflicting records fail. Skipped and cancelled attempts are excluded.
+- revisionRate is the fraction of covered PRs with multiple distinct tested head SHAs.
+  It approximates rework. Rebases can increase it. Retrying the same SHA does not.
+- covered counts merged PRs with any success or failure. Check missing before comparing
+  rates. Partial histories can hide failures. Rates are fractions or null without data.
+
+These are metrics for merged PRs only. Abandoned work, deployments, rollbacks and
+production incidents require separate data. productionVerified stays false.
