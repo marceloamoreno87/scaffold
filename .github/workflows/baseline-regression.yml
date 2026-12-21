@@ -1,0 +1,29 @@
+name: Baseline regression
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Replay target branch tests against the proposed merge
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          test -d scripts && test ! -L scripts
+          git restore --source="$BASE" --staged --worktree -- scripts/test
+          git diff --exit-code "$BASE" -- scripts/test
+          shopt -s nullglob
+          tests=(scripts/test/*.test.mjs)
+          if (( ${#tests[@]} == 0 )); then
+            echo 'No baseline test files found' >&2
+            exit 1
+          fi
+          printf 'Replaying %s test files from %s against %s\n' "${#tests[@]}" "$BASE" "$(git rev-parse HEAD)"
+          node --test "${tests[@]}"
