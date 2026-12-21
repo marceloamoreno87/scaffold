@@ -68,3 +68,32 @@ Exit 1 reports the stopped stage and last confirmed state. Exit 2 indicates an e
 After a stop, inspect outstanding work, reconcile partial effects and rerun the same
 command. It rechecks integration and replans pending tasks. No automatic retries occur.
 Without a trusted adapter, use the manual workflow above.
+
+## Codex worker adapter (POSIX)
+
+For an explicitly requested wave, a trusted project module can use the factory below.
+Use absolute imports from a reviewed checkout and run from a clean repository root.
+Install and authenticate Codex first. Place temporary files outside the checkout.
+
+```js
+import { codexAdapter } from '/trusted/scaffold/scripts/codex-adapter.mjs';
+import * as policy from './project-policy.mjs';
+export const { runTask, integrateBatch, isIntegrated } = codexAdapter({
+  timeoutMs: 1800000,
+  verify: policy.verify,
+  integrateBatch: policy.integrateBatch,
+  isIntegrated: policy.isIntegrated,
+});
+```
+
+Each worker runs `codex exec --sandbox workspace-write` on a fresh branch and worktree.
+The timeout covers the worker process group. Give project callbacks their own deadlines.
+The project supplies `isIntegrated(task)` as above, `verify(context)` and
+`integrateBatch(contexts)`. Each context contains task, base, dir, cwd and branch.
+Verify the actual diff including new files, fresh journal, contract and gates in cwd.
+Recheck scope, reviews and tested revision at integration. Never trust exit status alone.
+
+The coordinator prints private temporary directories containing worker.log and result.json.
+Treat logs as sensitive. Archive required evidence before temporary cleanup. Preserve failed
+worktrees for inspection. After review, remove each clean worktree with `git worktree remove`
+and retire merged branches. Worktrees share Git metadata and do not isolate credentials.
