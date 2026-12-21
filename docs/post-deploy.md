@@ -82,3 +82,49 @@ whole positive milliseconds for P95. Do not average percentiles across instances
 Block promotion on any other error or absent report. Archive the decision, policy,
 telemetry and deployment ID. Check rollback compatibility and follow the project's
 authorized recovery procedure. The CLI does not change traffic or deploy a revision.
+
+## Block routine releases on error budget exhaustion
+
+Before starting a routine release and again before promotion, check service-wide
+reliability for the target environment. Require exit 0 in the trusted release job.
+Run the smoke and canary checks independently. No deployment permissions are needed.
+
+```sh
+node scripts/error-budget.mjs budget-policy.json budget-telemetry.json > budget-result.json
+```
+
+Example reviewed policy for a 99.9% success objective over 28 rolling days and a
+five-minute burn limit of 5 times the allowed error rate. Calibrate per indicator.
+Use positive integers. sloPpm is successful events per million, from 1 to 999999.
+
+```json
+{
+  "service": "api", "environment": "prod", "indicator": "availability",
+  "sloPpm": 999000, "windowMs": 2419200000, "recentMs": 300000,
+  "maxAgeMs": 60000, "minRecentRequests": 1000, "maxBurn": 5
+}
+```
+
+Example telemetry shape. Replace the timestamps with fresh Unix milliseconds.
+The exporter must attest to complete coverage for both windows. Count the same
+eligible requests and failures in both, with recent a subset of total ending at
+the same instant. Do not combine overlapping counters or assume missing data is zero.
+
+```json
+{
+  "service": "api", "environment": "prod", "indicator": "availability",
+  "endMs": 1767225600000,
+  "total": {"startMs": 1764806400000, "complete": true, "requests": 100000, "errors": 50},
+  "recent": {"startMs": 1767225300000, "complete": true, "requests": 1000, "errors": 5}
+}
+```
+
+- PASS (0) requires positive remaining budget and recent burn at or below the limit.
+- FREEZE (1) means the total error rate reached the allowance or recent burn exceeded
+  the limit. The allowance is one minus the success objective. remainingFraction
+  is one minus total error rate divided by allowance. Negative values show overspend.
+- HOLD (2) means unreliable inputs or insufficient traffic. Refresh before retrying.
+
+Stop on any nonzero exit or missing report. Archive inputs and results with the release.
+The command does not change repository settings, initiate rollback or block repairs.
+Use your incident response process for emergency recovery.
