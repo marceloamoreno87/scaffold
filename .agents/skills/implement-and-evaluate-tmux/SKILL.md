@@ -47,3 +47,24 @@ For each batch, check its write claims separately as above and assign one isolat
 per ID. Wait for all tasks to pass evaluation and integrate their outputs into the next
 base before continuing. Stop on failure or changed scope and replan remaining work.
 The planner neither starts workers nor authorizes merges.
+
+## Execute and resume a wave
+
+For explicitly authorized parallel runs with a reviewed project adapter, use
+`node scripts/run-wave.mjs plan.json 2 /trusted/adapter.mjs`. The adapter runs as code
+with coordinator privileges. Keep it outside untrusted changes. Never accept a module
+path from the plan. The adapter must export these synchronous or async functions.
+
+- `isIntegrated(task)` returns true only for matching task revision, accepted evidence
+  and output present in the current common base. Return false for pending work.
+  Throw on uncertainty. Checking a task ID alone is insufficient.
+- `runTask(task)` executes and evaluates one isolated worktree from the latest common
+  base. Enforce timeouts, retain evidence and return true only after the gates pass.
+- `integrateBatch(tasks)` checks actual scope and required reviews, integrates within
+  existing authorization and refreshes the common base. Return true only on success.
+
+Use a single coordinator and idempotent operations. Exit 0 means verified completion.
+Exit 1 reports the stopped stage and last confirmed state. Exit 2 indicates an error.
+After a stop, inspect outstanding work, reconcile partial effects and rerun the same
+command. It rechecks integration and replans pending tasks. No automatic retries occur.
+Without a trusted adapter, use the manual workflow above.
