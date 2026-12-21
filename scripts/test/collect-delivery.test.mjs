@@ -40,3 +40,33 @@ test('fails on API errors, repeated runs and malformed pages', () => {
   assert.throws(() => report(url => url.includes('/pulls?') ? [pull(1)] :
     { workflow_runs: [run(1), run(1)] }), /repeated/);
 });
+
+const before = '2026-11-30T23:59:59Z';
+const final = { ...pull(1), created_at: '2026-11-01T00:00:00Z', head: { sha: 'a'.repeat(40) } };
+const check = (id, overrides = {}) => ({
+  ...run(id), pull_requests: [{ number: 1 }], updated_at: before, status: 'completed', ...overrides,
+});
+const summary = runs => report(url => url.includes('/pulls?') ? [final] : { workflow_runs: runs }).finalHead;
+
+test('only confirms a successful completed run on the final head before merge', () => {
+  assert.deepEqual(summary([check(1)]), { confirmed: 1, unconfirmed: [], rate: 1 });
+  for (const overrides of [
+    { head_sha: 'b'.repeat(40) }, { status: 'in_progress' }, { updated_at: date },
+    { updated_at: '2026-12-02T00:00:00Z' }, { updated_at: '2026-10-01T00:00:00Z' }, { updated_at: undefined }, { conclusion: 'cancelled' },
+  ]) {
+    assert.deepEqual(summary([check(1, overrides)]), { confirmed: 0, unconfirmed: [1], rate: 0 });
+  }
+});
+
+test('uses the latest pre-merge result independently of page order and fails closed on ties', () => {
+  const fail = check(2, { conclusion: 'failure' });
+  const earlier = check(1, { updated_at: '2026-11-30T23:59:58Z' });
+  for (const rows of [[earlier, fail], [fail, earlier], [check(1), fail], [fail, check(1)]]) {
+    assert.equal(summary(rows).confirmed, 0);
+  }
+  assert.equal(summary([earlier, check(2, { conclusion: 'failure', updated_at: date })]).confirmed, 1);
+});
+
+test('reports no rate for an empty cohort', () => {
+  assert.equal(report(url => url.includes('/pulls?') ? [] : { workflow_runs: [] }).finalHead.rate, null);
+});

@@ -37,7 +37,13 @@ jobs:
             local month="$1"
             [[ "$month" =~ ^[0-9]{4}-(0[1-9]|1[0-2])$ ]] || exit 2
             MONTH="$month" node scripts/collect-delivery.mjs > "reports/$month.json"
-            jq -r '"### UTC " + .month, "Merged PRs " + (.merged|tostring), "Harness coverage " + (.harnessRuns.covered|tostring) + "/" + (.merged|tostring)' "reports/$month.json" >> "$GITHUB_STEP_SUMMARY"
+            jq -r '
+              "### UTC " + .month,
+              "Merged PRs " + (.merged|tostring),
+              "Harness coverage " + (.harnessRuns.covered|tostring) + "/" + (.merged|tostring),
+              "Final head passed before merge " + (.finalHead.confirmed|tostring) + "/" + (.merged|tostring),
+              "Unconfirmed PRs (first 20) " + (.finalHead.unconfirmed[:20] | map(tostring) | join(", "))
+            ' "reports/$month.json" | tee -a "$GITHUB_STEP_SUMMARY"
           }
           report "${REQUESTED:-$(date -u +%Y-%m)}"
           if [[ "$GITHUB_EVENT_NAME" == schedule && $(date -u +%d) == 01 ]]; then

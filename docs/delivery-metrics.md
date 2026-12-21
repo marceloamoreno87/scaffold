@@ -45,3 +45,16 @@ pull request runs. Missing history can understate revisions and failures.
 The workflow pages through closed PRs by update time and available Harness history.
 API errors or duplicate run IDs fail collection. Rerun if pagination shifted during
 collection. A successful report is not a production acceptance check.
+
+### Final revision coverage
+
+finalHead.confirmed counts merged PRs whose latest observed Harness run on the final
+PR head during the PR was completed successfully. The collector uses the workflow
+updated_at timestamp, from opening until strictly before merge. Same-second merges,
+missing timestamps and conflicting latest outcomes cannot establish a pass.
+A rerun can replace earlier history. The tested merge base and other required checks
+are outside this measure. It is a retrospective signal, not a merge authorization.
+
+finalHead.rate is the confirmed fraction of all merged PRs or null for an empty month.
+The summary lists up to 20 unconfirmed PR numbers. The JSON includes the entire list.
+Inspect the original run and evidence before treating a gap as a failed check.
