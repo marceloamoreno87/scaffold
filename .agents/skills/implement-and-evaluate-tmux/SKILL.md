@@ -76,9 +76,9 @@ Use absolute imports from a reviewed checkout and run from a clean repository ro
 Install and authenticate Codex first. Place temporary files outside the checkout.
 
 ```js
-import { codexAdapter } from '/trusted/scaffold/scripts/codex-adapter.mjs';
+import { verifiedCodexAdapter } from '/trusted/scaffold/scripts/verified-codex.mjs';
 import * as policy from './project-policy.mjs';
-export const { runTask, integrateBatch, isIntegrated } = codexAdapter({
+export const { runTask, integrateBatch, isIntegrated } = verifiedCodexAdapter({
   timeoutMs: 1800000,
   verify: policy.verify,
   integrateBatch: policy.integrateBatch,
@@ -97,3 +97,18 @@ The coordinator prints private temporary directories containing worker.log and r
 Treat logs as sensitive. Archive required evidence before temporary cleanup. Preserve failed
 worktrees for inspection. After review, remove each clean worktree with `git worktree remove`
 and retire merged branches. Worktrees share Git metadata and do not isolate credentials.
+
+### Verify scope and worker evidence
+
+The verified wrapper checks the assigned branch, ancestry, successful worker record
+and declared write roots. It compares the base to HEAD, the index and a temporary Git
+tree including nonignored new files. Declare both sides of moves. Empty changes fail.
+Checks run before and after project verification and again before integration.
+
+Project callbacks receive snapshot.head, snapshot.index, snapshot.tree, snapshot.paths
+and snapshot.logSha256. Integrate only the pinned snapshot.tree against context.base.
+Check the resulting tree before publishing. Never stage a mutable worktree at merge time.
+Keep generated evidence outside the checkout. Ignored files and nested submodule contents
+are outside this check. The log digest detects drift after capture, not authenticity.
+The project still validates the contract, test results and required reviews.
+The original codexAdapter remains available for existing custom policies.

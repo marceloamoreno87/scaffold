@@ -5,6 +5,7 @@ import { existsSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { codexAdapter } from '../codex-adapter.mjs';
+import { verifiedCodexAdapter } from '../verified-codex.mjs';
 import { runWave } from '../run-wave.mjs';
 
 const tasks = [{ id: 'A', writes: ['a'] }, { id: 'B', writes: ['b'] }];
@@ -72,4 +73,60 @@ test('blocks rejected evidence and a changed coordinator base', async t => {
   assert.equal(await adapter.runTask(tasks[0]), true);
   git('commit', '-qm', 'moved', '--allow-empty');
   assert.equal(await adapter.integrateBatch([tasks[0]]), false);
+});
+
+
+test('pins the verified tree including new files without staging them', async t => {
+  const options = setup(t, 'mkdir a; echo content > a/file');
+  let verified;
+  options.verify = ({ snapshot }) => { verified = snapshot; return true; };
+  options.integrateBatch = ([{ snapshot, cwd }]) => {
+    assert.deepEqual(snapshot, verified);
+    assert.deepEqual(snapshot.paths, ['a/file']);
+    assert.equal(git('-C', cwd, 'show', snapshot.tree + ':a/file').toString(), 'content\n');
+    assert.equal(git('-C', cwd, 'diff', '--cached', '--name-only').length, 0);
+    return true;
+  };
+  const adapter = verifiedCodexAdapter(options);
+  assert.equal(await adapter.runTask(tasks[0]), true);
+  assert.equal(await adapter.integrateBatch([tasks[0]]), true);
+});
+
+for (const script of [
+  'touch a ab',
+  'touch a b; git add b; rm b',
+  'touch a b; git add b; git commit -qm hidden; rm b',
+]) {
+  test('rejects out-of-scope changes from ' + script, async t => {
+    const adapter = verifiedCodexAdapter(setup(t, script));
+    await assert.rejects(adapter.runTask(tasks[0]), /Outside declared scope/);
+  });
+}
+
+test('detects mutation during project checks', async t => {
+  const options = setup(t, 'touch a');
+  options.verify = ({ cwd }) => { writeFileSync(join(cwd, 'a'), 'changed'); return true; };
+  assert.equal(await verifiedCodexAdapter(options).runTask(tasks[0]), false);
+});
+
+for (const file of ['worktree/a', 'worker.log', 'result.json']) {
+  test('blocks stale evidence before integration for ' + file, async t => {
+    const options = setup(t, 'touch a');
+    let dir;
+    options.verify = context => { dir = context.dir; return true; };
+    const adapter = verifiedCodexAdapter(options);
+    assert.equal(await adapter.runTask(tasks[0]), true);
+    writeFileSync(join(dir, file), '{}');
+    const result = adapter.integrateBatch([tasks[0]]);
+    if (file === 'result.json') await assert.rejects(result, /Invalid worker record/);
+    else assert.equal(await result, false);
+  });
+}
+
+test('rejects moves from an undeclared source even when the destination is allowed', async t => {
+  const options = setup(t, 'git mv old a');
+  writeFileSync('old', 'tracked');
+  git('add', 'old');
+  git('commit', '-qm', 'source');
+  await assert.rejects(verifiedCodexAdapter(options).runTask(tasks[0]), /Outside declared scope: old/);
 });
