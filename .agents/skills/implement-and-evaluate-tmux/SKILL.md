@@ -15,3 +15,21 @@ The skill name preserves the original reference. By default, use Codex agents in
 6. Monitor completion and failures, preserve failed worktrees for inspection, and write `wave-status.md` with IDs, branches, cycles, verdicts, journals, and limitations. Merge or publish only within the current scope.
 
 In tmux mode, `scripts/team-driver.sh` launches Codex without bypass flags. `dashboard.sh` shows status, `services-tail.sh` displays logs, and `ports-tail.sh` shows ports. Use the [wave status template](references/wave-status-template.md) for the consolidated report.
+
+## Check write ownership before dispatch
+
+Before step 3, run `node scripts/check-wave.mjs <plan.json>` for each concurrent batch.
+List every expected write, including generated files, shared configuration and both sides of moves.
+Use literal repository-relative files or directory roots without trailing slashes.
+
+```json
+[
+  {"id":"F03","writes":["src/orders","tests/orders.test.ts"]},
+  {"id":"F05","writes":["src/catalog"]}
+]
+```
+
+Exit 1 lists overlapping claims. Split those tasks into sequential batches and recheck.
+Exit 2 requires a corrected plan. Only proceed on exit 0. Recheck whenever scope changes.
+Comparison ignores case and normalizes Unicode. Resolve symlink aliases before declaring paths.
+This checks declarations only. Keep worktrees isolated and review actual diffs before merging.
