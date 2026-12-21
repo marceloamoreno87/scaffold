@@ -112,3 +112,26 @@ Keep generated evidence outside the checkout. Ignored files and nested submodule
 are outside this check. The log digest detects drift after capture, not authenticity.
 The project still validates the contract, test results and required reviews.
 The original codexAdapter remains available for existing custom policies.
+
+### Integrate verified changes in order
+
+For serial integration, replace policy.integrateBatch in the verified adapter example
+with the following project export. Use Git with merge-tree --write-tree and a configured
+commit identity. Run one queue per target branch.
+
+```js
+import { integrationQueue } from '/trusted/scaffold/scripts/integration-queue.mjs';
+export const integrateBatch = integrationQueue({ currentBase, validate, publish });
+```
+
+- currentBase() refreshes the protected target and returns its full local commit ID.
+- validate({ id, parent, commit, tree, cwd }) runs the required tests in the temporary
+  checkout, archives evidence externally and returns true only on success. Leave it clean.
+- publish({ id, parent, commit, tree }) must enforce required reviews and checks, reject
+  a changed parent atomically, land only the tested tree through the authorized PR flow,
+  refresh the coordinator checkout and return true only after confirmed integration.
+
+Each candidate combines the pinned snapshot with the latest target. The queue compares
+the landed tree before advancing. On failure, conflict or drift, reconcile the accepted
+prefix using isIntegrated before resuming. No automatic rollback or remote writes are
+provided by the queue. Retained dirty validation worktrees require manual inspection.
