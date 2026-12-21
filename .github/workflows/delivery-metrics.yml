@@ -1,0 +1,51 @@
+name: Delivery metrics
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: UTC month (YYYY-MM, defaults to current)
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/delivery-metrics.yml
+      - scripts/collect-delivery.mjs
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Collect delivery reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          REQUESTED: ${{ inputs.month }}
+        run: |
+          set -euo pipefail
+          mkdir reports
+          report() {
+            local month="$1"
+            [[ "$month" =~ ^[0-9]{4}-(0[1-9]|1[0-2])$ ]] || exit 2
+            MONTH="$month" node scripts/collect-delivery.mjs > "reports/$month.json"
+            jq -r '"### UTC " + .month, "Merged PRs " + (.merged|tostring), "Harness coverage " + (.harnessRuns.covered|tostring) + "/" + (.merged|tostring)' "reports/$month.json" >> "$GITHUB_STEP_SUMMARY"
+          }
+          report "${REQUESTED:-$(date -u +%Y-%m)}"
+          if [[ "$GITHUB_EVENT_NAME" == schedule && $(date -u +%d) == 01 ]]; then
+            report "$(date -u -d 'yesterday' +%Y-%m)"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: delivery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/*.json
+          if-no-files-found: error
+          retention-days: 90
