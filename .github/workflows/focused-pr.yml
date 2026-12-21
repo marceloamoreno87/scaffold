@@ -1,0 +1,28 @@
+name: Focused PR
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Measure the topic branch using the target branch policy
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git show "$BASE:scripts/check-pr-size.mjs" > "$RUNNER_TEMP/check-pr-size.mjs"
+          node "$RUNNER_TEMP/check-pr-size.mjs" --base "$BASE" --head "$HEAD_SHA"
+  checker-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node --test scripts/test/pr-size.test.mjs
