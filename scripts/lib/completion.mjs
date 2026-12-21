@@ -11,7 +11,7 @@ function section(text, name) {
   return text.slice(start, next ? start + next.index : undefined);
 }
 
-function itemBlocks(text) {
+export function itemBlocks(text) {
   const headings = [...text.matchAll(/^#{4,5}\s+`([^`]+)`[^\n]*$/gm)];
   return headings.map((heading, index) => ({
     id: heading[1],
@@ -19,7 +19,7 @@ function itemBlocks(text) {
   }));
 }
 
-function manifestRows(text, name) {
+export function manifestRows(text, name) {
   return section(text, name).split('\n').filter((line) => /^\|.*\|$/.test(line)).slice(2).map((line) =>
     line.slice(1, -1).split('|').map((cell) => cell.trim()),
   );

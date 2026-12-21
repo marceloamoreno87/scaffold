@@ -13,6 +13,6 @@ Locate the feature by ID, name, or directory. Read its PRD entry, dependencies, 
 4. Produce `contract.md` using the [contract template](references/contract-template.md). Include Prerequisites, Quality gates when applicable, the Coverage Manifest, and surfaces with Given/When/Then items and stable IDs. Map each PRD acceptance criterion to the items that cover it.
 5. Describe observable behavior, including failure cases and integration. Keep internal tests in the technical strategy. State how to create and verify every prerequisite, including fixtures, seeds, or required credentials.
 6. Use `node scripts/run-gates.mjs` as the gate entry point. It runs the gates declared for every package in `scaffold.config.json`; name each declared gate. For a foundation feature, use [stack-setup](../stack-setup/SKILL.md) to settle the stack and specify its environment, test, and gate commands. Until they exist, record them as a missing prerequisite.
-7. Check consistency across the PRD, dependencies, files, plan, and contract. Return the three paths and any outstanding decisions. Leave `done` for evaluation.
+7. Run [contract-critic](../contract-critic/SKILL.md) before handing off the contract. Check consistency across the PRD, dependencies, files, plan, and contract. Return the three paths and any outstanding decisions. Leave `done` for evaluation.
 
 For batch requests, process foundations sequentially. Generate documents in parallel only when the user authorizes that mode. Specifying one feature grants no authority to execute others.
