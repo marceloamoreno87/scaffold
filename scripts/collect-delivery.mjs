@@ -16,17 +16,30 @@ function* pages(fetch, endpoint, select) {
   }
 }
 
+function recordFinalRun(item, run) {
+  if (!/^[a-f0-9]{40}$/.test(item.head) || item.head !== run.head_sha) return;
+  const time = Date.parse(run.updated_at);
+  if (!Number.isFinite(time) || new Date(time).toISOString().replace('.000Z', 'Z') !== run.updated_at) {
+    item.unknown = true;
+    return;
+  }
+  if (time < Date.parse(item.openedAt) || time >= Date.parse(item.mergedAt) || time < item.latest?.time) return;
+  const passed = run.status === 'completed' && run.conclusion === 'success';
+  if (time === item.latest?.time) item.latest.passed &&= passed;
+  else item.latest = { time, passed };
+}
+
 export function collect(repo, branch, month, fetch = page) {
   metrics(repo, month, []);
   const root = 'repos/' + repo;
   const pulls = [];
-  const cohort = new Set();
+  const cohort = new Map();
   const query = root + '/pulls?state=closed&base=' + encodeURIComponent(branch) + '&sort=updated&direction=desc&';
   for (const row of pages(fetch, query, data => data)) {
     if (row.updated_at < month + '-01T00:00:00Z') break;
     const { number, created_at, merged_at } = row;
     pulls.push({ number, created_at, merged_at });
-    if (merged_at?.startsWith(month + '-')) cohort.add(number);
+    if (merged_at?.startsWith(month + '-')) cohort.set(number, { head: row.head?.sha, openedAt: created_at, mergedAt: merged_at });
   }
   const { merged, integrationSeconds } = metrics(repo, month, pulls);
   const heads = new Map();
@@ -46,6 +59,7 @@ export function collect(repo, branch, month, fetch = page) {
     }
     const pr = run.pull_requests[0].number;
     if (!cohort.has(pr)) continue;
+    recordFinalRun(cohort.get(pr), run);
     if (run.conclusion === 'success') successes++;
     else if (run.conclusion === 'failure') failures++;
     else {
@@ -56,8 +70,12 @@ export function collect(repo, branch, month, fetch = page) {
     if (!heads.has(pr)) heads.set(pr, new Set());
     heads.get(pr).add(run.head_sha);
   }
+  const unconfirmed = [...cohort].filter(([, item]) => item.unknown || !item.latest?.passed)
+    .map(([number]) => number).sort((a, b) => a - b);
+  const confirmed = merged - unconfirmed.length;
   const revised = [...heads.values()].filter(set => set.size > 1).length;
   return { repo, branch, month, merged, integrationSeconds, productionVerified: false,
+    finalHead: { confirmed, unconfirmed, rate: merged ? confirmed / merged : null },
     harnessRuns: { successes, failures, excluded, unlinkedAllMonths: unlinked,
       covered: heads.size, missing: merged - heads.size, revised,
       revisionRate: heads.size ? revised / heads.size : null,
