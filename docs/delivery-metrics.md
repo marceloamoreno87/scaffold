@@ -36,10 +36,10 @@ manual refresh. Changes to the collector or workflow on main also trigger a repo
 Download the delivery artifact for JSON, retained up to 90 days.
 
 The automated harnessRuns section counts the latest conclusion per Harness workflow
-run linked to exactly one merged PR in the month. Failures include workflow errors.
+run linked to one merged PR in the month. Failures include workflow errors.
 Retries of a run replace its earlier conclusion. Use verified records above for
 attempt-level analysis. Only successes and failures enter the rates. Other conclusions
-are excluded. unlinkedAllMonths counts ambiguous or absent PR links across all available
+are excluded. unlinkedAllMonths counts ambiguous or unresolved PR links across all available
 pull request runs. Missing history can understate revisions and failures.
 
 The workflow pages through closed PRs by update time and available Harness history.
@@ -58,3 +58,9 @@ are outside this measure. It is a retrospective signal, not a merge authorizatio
 finalHead.rate is the confirmed fraction of all merged PRs or null for an empty month.
 The summary lists up to 20 unconfirmed PR numbers. The JSON includes the entire list.
 Inspect the original run and evidence before treating a gap as a failed check.
+
+When a run lacks PR links, the collector infers a match only for a unique final head
+among the scanned closed PRs on the target branch and a run created during that PR.
+Explicit or ambiguous links are never reassigned. associations.inferred counts such
+matches, including excluded outcomes. associations.scanned covers all PR runs scanned.
+Inferred matches are reporting hints only. They cannot prove which base was tested.
