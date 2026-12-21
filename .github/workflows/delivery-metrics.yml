@@ -40,6 +40,7 @@ jobs:
             jq -r '
               "### UTC " + .month,
               "Merged PRs " + (.merged|tostring),
+              "Runs scanned " + (.associations.scanned|tostring) + ", inferred links " + (.associations.inferred|tostring),
               "Harness coverage " + (.harnessRuns.covered|tostring) + "/" + (.merged|tostring),
               "Final head passed before merge " + (.finalHead.confirmed|tostring) + "/" + (.merged|tostring),
               "Unconfirmed PRs (first 20) " + (.finalHead.unconfirmed[:20] | map(tostring) | join(", "))

@@ -70,3 +70,19 @@ test('uses the latest pre-merge result independently of page order and fails clo
 test('reports no rate for an empty cohort', () => {
   assert.equal(report(url => url.includes('/pulls?') ? [] : { workflow_runs: [] }).finalHead.rate, null);
 });
+
+test('matches an unlinked run only by unique head during PR lifetime', () => {
+  const unlinked = check(1, { pull_requests: [], created_at: before });
+  const result = report(url => url.includes('/pulls?') ? [final] : { workflow_runs: [unlinked] });
+  assert.equal(result.associations.inferred, 1);
+  assert.equal(result.harnessRuns.covered, 1);
+  assert.equal(result.finalHead.confirmed, 1);
+  for (const change of [
+    { created_at: '2026-10-31T00:00:00Z' }, { created_at: '2027-01-01T00:00:00Z' },
+    { pull_requests: [{ number: 2 }] }, { pull_requests: [{ number: 1 }, { number: 2 }] },
+    { head_sha: 'b'.repeat(40) },
+  ]) assert.equal(summary([{ ...unlinked, ...change }]).confirmed, 0);
+  const ambiguous = report(url => url.includes('/pulls?') ?
+    [final, { ...final, number: 2 }] : { workflow_runs: [unlinked] });
+  assert.equal(ambiguous.harnessRuns.covered, 0);
+});
