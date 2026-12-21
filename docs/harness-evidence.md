@@ -12,3 +12,38 @@ the runner can still execute. An upload succeeding does not imply validation
 passed. The digest detects file changes but is not a signature. Review workflow
 changes separately. This artifact covers harness validation only. It cannot
 establish feature acceptance, independent approval or production health.
+
+## Trace a successful release
+
+Run from a trusted full Git checkout with both merge commits and their parents.
+Preserve the temporary GitHub PR merge object before it disappears. Only ordinary
+two-parent merges are supported. Squash, rebase and missing history fail closed.
+The tested and deployed commits may have different IDs but must share the exact
+tree and ordered base and head parents.
+
+Have the trusted release controller assemble manifest.json from the approved
+requirement mapping, GitHub PR metadata, deployment record and archived evidence.
+Use full lowercase Git SHAs and lowercase SHA-256 digests of the original bytes.
+Replace placeholders below with independently verified values.
+
+```json
+{
+  "requirement": "F01", "repository": "org/repo", "pr": 123,
+  "base": "<base SHA>", "head": "<PR head SHA>", "merge": "<deployed merge SHA>",
+  "stable": "<previous stable SHA>", "deployment": "deploy-123",
+  "service": "api", "environment": "prod", "origin": "https://api.example",
+  "deployedAtMs": 1767225600000,
+  "harnessDigest": "<verified artifact file digest>",
+  "gateDigest": "<archived release result file digest>"
+}
+```
+
+```sh
+node scripts/release-trace.mjs manifest.json harness-evidence.json release-result.json > trace.json
+```
+
+Use the [combined release gate](post-deploy.md) for the release result. Synchronize
+clocks and use the candidate deployment time in Unix milliseconds before smoke probes.
+Exit 0 emits the trace for archival. Exit 2 rejects missing or inconsistent inputs.
+Retain failed release reports separately. The trace does not authorize deployment,
+authenticate the manifest, establish requirement coverage or prove ongoing health.
