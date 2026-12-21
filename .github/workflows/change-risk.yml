@@ -1,0 +1,32 @@
+name: Change risk
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Report risk from committed paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          policy=scripts/classify-change.mjs
+          if git cat-file -e "$BASE:$policy" 2>/dev/null; then
+            git show "$BASE:$policy" > "$RUNNER_TEMP/classify.mjs"
+            policy="$RUNNER_TEMP/classify.mjs"
+          else
+            echo 'Bootstrap preview using proposed policy' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          node "$policy" --base "$BASE" --head "$HEAD_SHA" > "$RUNNER_TEMP/risk.json"
+          node -e 'const report = require(process.argv[1])
+            console.log("## " + report.risk + " — " + report.guidance)
+            console.log(report.files.length + " paths assessed. See job log for reasons.")' \
+            "$RUNNER_TEMP/risk.json" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/risk.json"
+      - run: node --test scripts/test/classify-change.test.mjs
