@@ -12,3 +12,43 @@ jobs:
           persist-credentials: false
       - run: node scripts/check-harness.mjs
       - run: node --test scripts/test/*.test.mjs
+
+  evidence:
+    needs: validate
+    if: always()
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Record the harness outcome without checking out PR code
+        env:
+          RESULT: ${{ needs.validate.result }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          jq -en '{
+            schema_version: 1,
+            scope: "harness",
+            repository: env.GITHUB_REPOSITORY,
+            pr: (env.PR | tonumber),
+            base_sha: env.BASE,
+            head_sha: env.HEAD_SHA,
+            tested_merge_sha: env.GITHUB_SHA,
+            workflow_sha: env.GITHUB_WORKFLOW_SHA,
+            run: (env.GITHUB_SERVER_URL + "/" + env.GITHUB_REPOSITORY +
+              "/actions/runs/" + env.GITHUB_RUN_ID + "/attempts/" + env.GITHUB_RUN_ATTEMPT),
+            result: env.RESULT,
+            production_verified: false
+          }' > harness-evidence.json
+          sha256sum harness-evidence.json > harness-evidence.sha256
+          cat harness-evidence.sha256 >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: harness-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            harness-evidence.json
+            harness-evidence.sha256
+          if-no-files-found: error
+          retention-days: 30
