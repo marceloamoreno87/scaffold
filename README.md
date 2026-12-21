@@ -1,6 +1,10 @@
 # Scaffold
 
-This repository provides a development harness for Codex. It supports any language, framework, and repository layout, including monorepos. Product requirements and milestones will be defined when a project adopts the scaffold.
+This repository provides a shared development harness for new and existing projects. It supports any language, framework, and repository layout, including monorepos. Product requirements and milestones will be defined when a project adopts the scaffold.
+
+Use Claude Code, Codex, Antigravity or another agentic IDE or CLI. Start with [AGENTS.md](AGENTS.md). If your tool does not discover repository instructions, give it this prompt from the project root:
+
+> Read AGENTS.md and docs/development-guide.md. Inspect the current project before changing it. Follow the relevant local SKILL.md files, preserve existing instructions and conventions, and report what you actually verified.
 
 **Start with the [development guide](docs/development-guide.md).** Follow the [new project](docs/development-guide.md#new-project) or [existing project](docs/development-guide.md#existing-project) walkthrough from the first request through evaluation.
 
@@ -23,7 +27,7 @@ node --test scripts/test/*.test.mjs
 
 ## Run and test the application
 
-Ask Codex to use `$stack-setup` first. It chooses a stack with you, or detects the one already in the repository, then generates what is missing and records every command in `scaffold.config.json`. The commands below stay the same for any stack.
+Ask your agent to use `$stack-setup` first. It chooses a stack with you, or detects the one already in the repository, then generates what is missing and records every command in `scaffold.config.json`. The commands below stay the same for any stack.
 
 | Task | Command |
 |---|---|
@@ -41,6 +45,6 @@ Follow the [Git policy](AGENTS.md#git-policy) and check the known [pitfalls](AGE
 
 ## Get started
 
-To start a product, describe it and its first milestone to Codex or use `$prd-writer`. To adopt the scaffold in existing code, use `$stack-setup`.
+To start a product, describe it and its first milestone to your agent or use `$prd-writer`. To adopt the scaffold in existing code, use `$stack-setup`.
 
 To investigate a regression in existing code, use `$verify-change`. The harness guide includes [reproduction, compatibility, and performance examples](docs/harness.md#investigate-a-change).
