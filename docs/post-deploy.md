@@ -128,3 +128,39 @@ the same instant. Do not combine overlapping counters or assume missing data is 
 Stop on any nonzero exit or missing report. Archive inputs and results with the release.
 The command does not change repository settings, initiate rollback or block repairs.
 Use your incident response process for emergency recovery.
+
+## Make one promotion decision
+
+Use this optional command after the candidate receives representative traffic.
+Keep the separate budget check before starting a routine release. Use trusted,
+reviewed configuration and independent deployment identifiers. Pin the HTTPS
+origin to the candidate endpoint for the service and environment under review.
+
+Use the formats above. Both policies and both telemetry samples must identify the
+same service and environment. For a production canary, use prod in all four files
+and route the smoke origin to the canary. The earlier standalone examples use
+different environment names and need adjustment to describe the same deployment.
+
+```sh
+set -eu
+jq -n --arg origin "$CANDIDATE_ORIGIN" \
+  --slurpfile smoke smoke.json --slurpfile budget budget-policy.json \
+  --slurpfile canary policy.json \
+  '{origin:$origin, smoke:$smoke[0], budget:$budget[0], canary:$canary[0]}' > release.json
+jq -n --slurpfile budget budget-telemetry.json --slurpfile canary telemetry.json \
+  '{budget:$budget[0], canary:$canary[0]}' > observations.json
+node scripts/release-gate.mjs "$RELEASE_SHA" "$STABLE_SHA" release.json observations.json > release-result.json
+```
+
+The gate checks both telemetry inputs first. A regression takes precedence over
+a freeze, which takes precedence over missing data. Inspect both nested results.
+Only two passes trigger smoke requests. The gate rechecks telemetry freshness
+after the probes using the same samples. A null smoke result means no completed
+smoke report. Never reuse a previous decision after a release or telemetry change.
+
+- PASS (0) permits the next authorized step after all checks succeed.
+- FREEZE or ROLLBACK_RECOMMENDED (1) blocks promotion for a measured breach.
+- HOLD (2) blocks promotion for invalid inputs, expired observations or smoke failure.
+
+Require exit zero and a current report. Archive the inputs and result even on
+failure. This command neither deploys nor rolls back a release.
