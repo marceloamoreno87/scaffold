@@ -27,3 +27,21 @@ The CLI checks record shape and identity. Verify provenance separately.
 
 These are metrics for merged PRs only. Abandoned work, deployments, rollbacks and
 production incidents require separate data. productionVerified stays false.
+
+## Automated report
+
+Actions → Delivery metrics reports on the default branch daily at 03:23 UTC.
+The first day also covers the previous month. Use Run workflow with YYYY-MM for a
+manual refresh. Changes to the collector or workflow on main also trigger a report.
+Download the delivery artifact for JSON, retained up to 90 days.
+
+The automated harnessRuns section counts the latest conclusion per Harness workflow
+run linked to exactly one merged PR in the month. Failures include workflow errors.
+Retries of a run replace its earlier conclusion. Use verified records above for
+attempt-level analysis. Only successes and failures enter the rates. Other conclusions
+are excluded. unlinkedAllMonths counts ambiguous or absent PR links across all available
+pull request runs. Missing history can understate revisions and failures.
+
+The workflow pages through closed PRs by update time and available Harness history.
+API errors or duplicate run IDs fail collection. Rerun if pagination shifted during
+collection. A successful report is not a production acceptance check.
