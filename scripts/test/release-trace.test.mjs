@@ -37,7 +37,7 @@ function fixture(t) {
   const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
   const run = (patch = {}) => trace({ ...manifest, harnessDigest: hash(h), gateDigest: hash(gate), ...patch },
     JSON.stringify(h), JSON.stringify(gate), cwd);
-  return { h, gate, run, tree, other: commit(empty, 'different') };
+  return { h, gate, run, tree, cwd, other: commit(empty, 'different') };
 }
 
 test('matches equivalent merge trees and records the tested revision', t => {
@@ -61,4 +61,16 @@ test('rejects stale smoke checks and inconsistent release decisions', t => {
   assert.throws(() => run({ environment: 'qa' }), /Decision/);
   gate.serviceBudget.decision = 'HOLD';
   assert.throws(() => run(), /Decision/);
+});
+
+test('verifies archived evidence without the temporary merge in the object store', t => {
+  const { cwd, h, run, tree } = fixture(t);
+  const git = (...args) => execFileSync('git', args, { cwd });
+  const raw = Buffer.concat([git('cat-file', 'commit', h.tested_merge_sha), Buffer.from('new message')]);
+  h.tested_commit_b64 = raw.toString('base64');
+  h.tested_merge_sha = execFileSync('git', ['hash-object', '-t', 'commit', '--stdin'],
+    { cwd, input: raw, encoding: 'utf8' }).trim();
+  assert.equal(run().tree, tree);
+  h.tested_commit_b64 = Buffer.concat([raw, Buffer.from('changed')]).toString('base64');
+  assert.throws(run, /Archived commit mismatch/);
 });
