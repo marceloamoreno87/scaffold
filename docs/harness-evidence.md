@@ -15,8 +15,12 @@ establish feature acceptance, independent approval or production health.
 
 ## Trace a successful release
 
-Run from a trusted full Git checkout with both merge commits and their parents.
-Preserve the temporary GitHub PR merge object before it disappears. Only ordinary
+Run from a trusted Git checkout with the deployed merge and its parents.
+The Harness workflow records the raw tested commit in tested_commit_b64 before
+running project code. The trace command verifies its Git object ID without writing
+to the object store. This preserves commit metadata, not a repository backup.
+Archive the evidence before the 30-day retention expires. Legacy artifacts without
+this field still require the temporary merge in the checkout. Only ordinary
 two-parent merges are supported. Squash, rebase and missing history fail closed.
 The tested and deployed commits may have different IDs but must share the exact
 tree and ordered base and head parents.

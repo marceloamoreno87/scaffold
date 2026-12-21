@@ -5,11 +5,20 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.preserve.outputs.commit }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Preserve the tested merge before running project code
+        id: preserve
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          raw=$(git cat-file commit "$GITHUB_SHA" | base64 -w0)
+          echo "commit=$raw" >> "$GITHUB_OUTPUT"
       - run: node scripts/check-harness.mjs
       - run: node --test scripts/test/*.test.mjs
 
@@ -22,12 +31,14 @@ jobs:
     steps:
       - name: Record the harness outcome without checking out PR code
         env:
+          TESTED_COMMIT: ${{ needs.validate.outputs.commit }}
           RESULT: ${{ needs.validate.result }}
           PR: ${{ github.event.pull_request.number }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
+          if [[ "$RESULT" == success ]]; then test -n "$TESTED_COMMIT"; fi
           jq -en '{
             schema_version: 1,
             scope: "harness",
@@ -36,6 +47,7 @@ jobs:
             base_sha: env.BASE,
             head_sha: env.HEAD_SHA,
             tested_merge_sha: env.GITHUB_SHA,
+            tested_commit_b64: env.TESTED_COMMIT,
             workflow_sha: env.GITHUB_WORKFLOW_SHA,
             run: (env.GITHUB_SERVER_URL + "/" + env.GITHUB_REPOSITORY +
               "/actions/runs/" + env.GITHUB_RUN_ID + "/attempts/" + env.GITHUB_RUN_ATTEMPT),

@@ -14,6 +14,20 @@ function inspect(commit, cwd) {
   return result.trim();
 }
 
+function testedIdentity(h, cwd) {
+  if (h.tested_commit_b64 === undefined) return inspect(h.tested_merge_sha, cwd);
+  const raw = Buffer.from(h.tested_commit_b64, 'base64');
+  const actual = execFileSync('git', ['hash-object', '-t', 'commit', '--stdin'],
+    { cwd, input: raw, encoding: 'utf8' }).trim();
+  if (actual !== h.tested_merge_sha || raw.toString('base64') !== h.tested_commit_b64) {
+    throw new Error('Archived commit mismatch');
+  }
+  const lines = raw.toString('utf8').split('\n\n', 1)[0].split('\n');
+  const parents = lines.filter(line => line.startsWith('parent ')).map(line => line.slice(7));
+  if (!/^tree [a-f0-9]{40}$/.test(lines[0])) throw new Error('Missing archived tree');
+  return [lines[0].slice(5), ...parents].join(' ');
+}
+
 export function trace(manifest, harnessBytes, gateBytes, cwd = process.cwd()) {
   const { requirement, repository, pr, base, head, merge, deployment, service, environment,
     origin, deployedAtMs, stable, harnessDigest, gateDigest } = manifest;
@@ -31,7 +45,7 @@ export function trace(manifest, harnessBytes, gateBytes, cwd = process.cwd()) {
       || !h.run?.startsWith(prefix) || !/^\d+\/attempts\/\d+$/.test(h.run.slice(prefix.length))) {
     throw new Error('Harness mismatch');
   }
-  const tested = inspect(h.tested_merge_sha, cwd);
+  const tested = testedIdentity(h, cwd);
   const tree = tested.split(' ')[0];
   if (tested !== [tree, base, head].join(' ') || inspect(merge, cwd) !== tested) {
     throw new Error('Merge mismatch');
