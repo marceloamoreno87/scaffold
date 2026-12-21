@@ -15,7 +15,7 @@ const requiredSkills = [
   'frontend-ui-design', 'playwright-cli', 'adrs-management', 'diagrams-generator',
   'project-analyzer', 'development-guidelines', 'design-system', 'screen-prototype',
   'verify-change', 'review-diff', 'map-verification', 'evaluate-skill',
-  'prevent-recurrence', 'stack-setup',
+  'prevent-recurrence', 'stack-setup', 'contract-critic',
 ];
 
 function walk(dir) {
