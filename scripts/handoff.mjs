@@ -43,15 +43,14 @@ export function validateNotes(notes, revision) {
 function save(id, notes) {
   const point = checkpoint(id);
   validateNotes(notes, point.revision);
-  const folder = 'docs/handoffs';
+  const folder = 'handoffs';
   const path = join(folder, id + '.json');
   const stat = name => lstatSync(name, { throwIfNoEntry: false });
-  if (!stat('docs')?.isDirectory()) throw new Error('Unsafe docs directory');
   if (!stat(folder)) mkdirSync(folder);
   if (!stat(folder).isDirectory()) throw new Error('Unsafe handoff directory');
   if (stat(path)) {
     if (!stat(path).isFile()) throw new Error('Unsafe handoff file');
-    const previous = git('show', point.revision + ':docs/handoffs/' + id + '.json');
+    const previous = git('show', point.revision + ':handoffs/' + id + '.json');
     const old = JSON.parse(previous);
     if (old.version !== 1 || old.id !== id || !old.notes) throw new Error("Unrelated file");
     if (previous !== readFileSync(path, 'utf8').trimEnd()) throw new Error('Local handoff differs');

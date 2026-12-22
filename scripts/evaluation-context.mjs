@@ -39,11 +39,33 @@ function implementationFiles(root) {
   return files.sort();
 }
 
+// Only the reserved v1 record shape is metadata. Hash unrelated files,
+// malformed records, symlinks and executable files as implementation inputs.
+function isHandoff(path, absolute, stat) {
+  const match = /^handoffs\/(F\d{2,})\.json$/.exec(path);
+  if (!match || !stat.isFile() || (stat.mode & 0o111) || stat.size > 256 * 1024) return false;
+  const line = value => typeof value === 'string' && value.trim().length > 0
+    && value.length <= 500 && !/[\x00-\x1f]/.test(value);
+  try {
+    const record = JSON.parse(readFileSync(absolute, 'utf8'));
+    const { version, id, revision, name, status, notes } = record;
+    return Object.keys(record).length === 6 && version === 1 && id === match[1]
+      && typeof revision === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision)
+      && line(name) && line(status) && Object.keys(notes).length === 5
+      && line(notes.summary) && line(notes.next)
+      && [notes.decisions, notes.blockers, notes.evidence].every(list =>
+        Array.isArray(list) && list.length <= 20 && list.every(line));
+  } catch {
+    return false;
+  }
+}
+
 function hashImplementation(root) {
   const hash = createHash('sha256');
   for (const path of implementationFiles(root)) {
     const absolute = join(root, path);
     const stat = lstatSync(absolute);
+    if (isHandoff(path, absolute, stat)) continue;
     hash.update(path);
     hash.update('\0');
     hash.update(stat.isSymbolicLink() ? `symlink:${readlinkSync(absolute)}` : `mode:${stat.mode}`);
