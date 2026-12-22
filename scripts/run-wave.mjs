@@ -1,3 +1,4 @@
+import { adaptiveBatches } from './adaptive-batches.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -35,7 +36,8 @@ export async function runWave(tasks, limit, adapter) {
     stage, failed, integrated: [...done], pending: tasks.map(t => t.id).filter(id => !done.has(id)),
   });
 
-  for (const ids of batches) {
+  for await (const ids of adaptiveBatches(batches, limit, adapter.adaptive)) {
+    if (ids === null) return report('capacity');
     const batch = ids.map(id => byId.get(id));
     const settle = budget === undefined ? undefined : budget.reserve(structuredClone(batch));
     if (budget !== undefined && typeof settle !== 'function') return report('budget', ids);
