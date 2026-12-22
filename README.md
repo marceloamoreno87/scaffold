@@ -2,6 +2,32 @@
 
 This repository provides a shared development harness for new and existing projects. It supports any language, framework, and repository layout, including monorepos. Product requirements and milestones will be defined when a project adopts the scaffold.
 
+## Quick start
+
+From a trusted Scaffold Git clone, choose a separate destination directory.
+Create an empty one for a new product. For an existing repository, use a clean
+branch and record the current native test results. Both use the same command.
+
+```bash
+node scripts/start.mjs ../my-project
+```
+
+Review the preview. Add `--json` for exact paths and structured output in any
+agentic IDE or CLI. To install missing files and see the next steps, run
+
+```bash
+node scripts/start.mjs ../my-project --apply
+```
+
+Save the template revision for updates. Conflicts preserve existing files while
+other additions proceed. Blocked paths prevent installation. Exit 1 means review
+conflicts, blocked paths or invalid configuration. Exit 2 means a command error.
+Exit 0 means the command succeeded. Follow the reported setup and verification
+steps in the destination before developing. Project commands are never run
+by this installer. GitHub workflows require separate setup.
+
+## First task
+
 Use Claude Code, Codex, Antigravity or another agentic IDE or CLI. Start with [AGENTS.md](AGENTS.md). If your tool does not discover repository instructions, give it this prompt from the project root:
 
 > Read AGENTS.md and docs/development-guide.md. Inspect the current project before changing it. Follow the relevant local SKILL.md files, preserve existing instructions and conventions, and report what you actually verified.
