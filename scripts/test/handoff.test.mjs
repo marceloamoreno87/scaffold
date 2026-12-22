@@ -18,7 +18,7 @@ function setup(t) {
   git('config', 'user.name', 'Test');
   git('config', 'user.email', 'test@example.org');
   mkdirSync(join(cwd, 'docs'));
-  write('docs/prd_progress.json', JSON.stringify({ features: { F01: { name: 'CLI', status: 'implementing' } } }));
+  write('docs/prd_progress.json', JSON.stringify({ features: { F01: { name: 'CLI', status: 'implementing', dependencies: [] } } }));
   write('docs/report.md', 'Parser tests passed');
   git('add', '.');
   git('commit', '-qm', 'initial');
@@ -54,4 +54,84 @@ test('never follows a symlinked handoff directory', t => {
   git('commit', '-qm', 'link');
   assert.equal(run().status, 2);
   assert.ok(!existsSync(join(cwd, 'docs/F01.json')));
+});
+
+function commit(git) {
+  git('add', '.');
+  git('commit', '-qm', 'checkpoint');
+}
+
+test('a second clone reads committed context without executing notes or taking a lock', t => {
+  const { git, run, cwd } = setup(t);
+  const data = { ...notes, next: 'touch unexpected' };
+  assert.equal(run('handoff', 'F01', data).status, 0);
+  commit(git);
+  git('clone', '-q', '.', 'second');
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../resume.mjs', import.meta.url)), 'F01'],
+    { cwd: join(cwd, 'second'), encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).result, 'READY');
+  assert.deepEqual(JSON.parse(result.stdout).notes, data);
+  assert.equal(git('-C', 'second', 'status', '--porcelain'), '');
+  assert.ok(!existsSync(join(cwd, 'second/.pids')));
+});
+
+test('missing, dirty or invalid snapshots never return context', t => {
+  const { git, run, file, write } = setup(t);
+  assert.equal(run('resume').status, 2);
+  assert.equal(run().status, 0);
+  assert.equal(run('resume').status, 2);
+  const record = JSON.parse(readFileSync(file));
+  for (const patch of [{ revision: '0'.repeat(40) }, { status: 'pending' }, { id: 'F02' },
+    { notes: { ...notes, evidence: ['missing'] } }]) {
+    write('handoffs/F01.json', JSON.stringify({ ...record, ...patch }));
+    commit(git);
+    const result = run('resume');
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+  }
+});
+
+test('changed evidence requires review and suppresses old instructions', t => {
+  const { git, run, write } = setup(t);
+  assert.equal(run().status, 0);
+  commit(git);
+  write('docs/report.md', 'Failed');
+  commit(git);
+  const result = run('resume');
+  assert.equal(result.status, 1);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.result, 'REVIEW');
+  assert.deepEqual(report.changed, ['docs/report.md']);
+  assert.ok(!('notes' in report));
+});
+
+test('blockers, unresolved dependencies and inactive states require review', t => {
+  const { git, run, write } = setup(t);
+  write('docs/prd_progress.json', JSON.stringify({ features: {
+    F01: { name: 'CLI', status: 'pr-blocked', dependencies: ['F02'] },
+    F02: { name: 'Library', status: 'pending', dependencies: [] }
+  } }));
+  commit(git);
+  assert.equal(run('handoff', 'F01', { ...notes, blockers: ['Waiting'] }).status, 0);
+  commit(git);
+  const result = run('resume');
+  assert.equal(result.status, 1);
+  const report = JSON.parse(result.stdout);
+  assert.deepEqual(report.pending, ['F02']);
+  assert.deepEqual(report.reasons, ['dependencies', 'blockers', 'feature-status']);
+});
+
+test('rejects an existing snapshot from a divergent branch', t => {
+  const { git, run, write } = setup(t);
+  const base = git('rev-parse', 'HEAD');
+  git('checkout', '-qb', 'other-client');
+  write('other.txt', 'other change');
+  commit(git);
+  assert.equal(run().status, 0);
+  commit(git);
+  git('checkout', '-q', '--detach', base);
+  git('checkout', 'other-client', '--', 'handoffs/F01.json');
+  commit(git);
+  assert.equal(run('resume').status, 2);
 });
