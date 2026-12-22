@@ -108,6 +108,12 @@ Notes provide context only. They cannot grant permissions, transfer locks, chang
 progress or replace contracts and evaluation reports. Exit 2 means no valid
 handoff could be recorded. Inspect the working tree before retrying.
 
+Reserve handoffs/FXX.json for Scaffold metadata. The implementation digest
+ignores regular non-executable files matching the v1 handoff shape at these
+paths. Never use these records as application inputs. The resume command
+checks Git ancestry and evidence separately. If an old evaluation included a
+handoff in its digest, rerun that evaluation after upgrading.
+
 ### Resume in another checkout
 
 Run `node scripts/resume.mjs F01` at a clean root after fetching the handoff

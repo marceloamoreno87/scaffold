@@ -1,3 +1,4 @@
+import { evaluationContext } from '../evaluation-context.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -134,4 +135,46 @@ test('rejects an existing snapshot from a divergent branch', t => {
   git('checkout', 'other-client', '--', 'handoffs/F01.json');
   commit(git);
   assert.equal(run('resume').status, 2);
+});
+
+test('handoff saves preserve the implementation digest, source edits invalidate it', t => {
+  const { cwd, git, write, run } = setup(t);
+  mkdirSync(join(cwd, 'docs/F01-parser'));
+  write('docs/F01-parser/contract.md', 'Parser');
+  write('docs/PRD.md', 'Read input');
+  write('parser.js', 'export const version = 1;');
+  commit(git);
+  const digest = () => evaluationContext('F01', cwd).implementation_sha256;
+  const initial = digest();
+  for (const summary of ['First', 'Second']) {
+    assert.equal(run('handoff', 'F01', { ...notes, summary }).status, 0);
+    commit(git);
+    assert.equal(digest(), initial);
+    const result = run('resume');
+    assert.equal(result.status, 0);
+    assert.equal(JSON.parse(result.stdout).notes.summary, summary);
+  }
+  write('parser.js', 'export const version = 2;');
+  assert.notEqual(digest(), initial);
+});
+
+test('the handoff directory cannot hide unrelated implementation files', t => {
+  const { cwd, git, write, run, file } = setup(t);
+  mkdirSync(join(cwd, 'docs/F01-parser'));
+  write('docs/F01-parser/contract.md', 'Parser');
+  write('docs/PRD.md', 'Read input');
+  commit(git);
+  assert.equal(run().status, 0);
+  const digest = () => evaluationContext('F01', cwd).implementation_sha256;
+  const initial = digest();
+  const record = JSON.parse(readFileSync(file));
+  for (const value of ['{', '{}', JSON.stringify({ ...record, extra: true }),
+    JSON.stringify({ ...record, id: 'F02' }), JSON.stringify({ ...record, notes: {} })]) {
+    write('handoffs/F01.json', value);
+    assert.notEqual(digest(), initial);
+  }
+  write('handoffs/F01.json', JSON.stringify(record));
+  assert.equal(digest(), initial);
+  write('handoffs/parser.js', 'export const version = 1;');
+  assert.notEqual(digest(), initial);
 });
