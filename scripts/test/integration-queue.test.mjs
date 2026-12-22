@@ -1,3 +1,4 @@
+import { reviewedQueue } from '../reviewed-queue.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
@@ -91,4 +92,68 @@ test('a real Git conflict prevents validation and publication', async t => {
   await assert.rejects(integrationQueue(options)(contexts), /merge-tree/);
   assert.deepEqual(calls, []);
   assert.equal(options.currentBase(), moved);
+});
+
+function policy(options) {
+  return {
+    ...options, authorFor: () => 'worker', reviewer: 'reviewer',
+    review: ({ id, parent, commit, tree }) => ({
+      principal: 'reviewer',
+      report: { id, parent, commit, tree, verdict: 'approve', blockers: [], evidence: 'review/42' },
+    }),
+  };
+}
+
+test('reviews each rebuilt commit after validation in the candidate checkout', async t => {
+  const { options, contexts, calls, git } = fixture(t);
+  const config = policy(options);
+  const reviewed = [];
+  const integrate = reviewedQueue({ ...config, review(candidate) {
+    assert.equal(calls.at(-1), candidate.id);
+    assert.equal(git('-C', candidate.cwd, 'rev-parse', 'HEAD'), candidate.commit);
+    assert.equal(candidate.parent, options.currentBase());
+    reviewed.push(candidate.commit);
+    return config.review(candidate);
+  } });
+  assert.equal(await integrate(contexts), true);
+  assert.equal(reviewed.length, 3);
+  assert.equal(reviewed.at(-1), options.currentBase());
+});
+
+test('rejects stale, blocked, incomplete and misattributed reviews', async t => {
+  const { options, contexts, base } = fixture(t);
+  const config = policy(options);
+  for (const patch of [{ commit: base }, { parent: 'old' }, { id: 'b' }, { tree: base },
+    { verdict: 'reject' }, { blockers: ['regression'] }, { blockers: null }, { evidence: ' ' }]) {
+    const review = candidate => {
+      const response = config.review(candidate);
+      Object.assign(response.report, patch);
+      return response;
+    };
+    assert.equal(await reviewedQueue({ ...config, review })(contexts), false);
+  }
+  const review = candidate => ({ ...config.review(candidate), principal: 'worker' });
+  assert.equal(await reviewedQueue({ ...config, review })(contexts), false);
+  assert.equal(options.currentBase(), base);
+});
+
+test('fails closed before review on self-review or failed validation', async t => {
+  const { options, contexts, base } = fixture(t);
+  const config = { ...policy(options), review: () => assert.fail('review dispatched') };
+  assert.throws(() => reviewedQueue({ ...config, review: null }));
+  assert.equal(await reviewedQueue({ ...config, reviewer: 'worker' })(contexts), false);
+  assert.equal(await reviewedQueue({ ...config, validate: () => false })(contexts), false);
+  assert.equal(options.currentBase(), base);
+});
+
+test('a base change during review prevents publication', async t => {
+  const { options, contexts, git, base } = fixture(t);
+  const config = policy(options);
+  const review = candidate => {
+    const moved = git('commit-tree', contexts[2].snapshot.tree, '-p', base, '-m', 'parallel');
+    git('update-ref', 'refs/heads/main', moved, base);
+    return config.review(candidate);
+  };
+  const publish = () => assert.fail('stale review');
+  assert.equal(await reviewedQueue({ ...config, review, publish })(contexts), false);
 });

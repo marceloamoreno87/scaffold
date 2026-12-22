@@ -78,6 +78,37 @@ node .agents/skills/clean-arch/scripts/scaffold.mjs ExampleProject --yes --harne
 
 Choose `backend-n-nextjs` or `--db` when the foundation calls for them. Without `--harness`, the generator creates a standalone project with its own scripts and instructions in an empty directory.
 
+## Require independent review in the integration queue
+
+For new or existing projects, opt in by using the following queue as the
+verified agent adapter's integrateBatch callback. Keep the ordinary queue for
+projects without a review provider.
+
+```js
+import { reviewedQueue } from './scripts/reviewed-queue.mjs';
+
+const integrateBatch = reviewedQueue({
+  root, currentBase, validate, publish,
+  reviewer: 'review-service',
+  authorFor: candidate => trustedTaskOwner(candidate.id),
+  review: candidate => reviewClient.inspect(candidate),
+});
+```
+
+Supply a trusted owner registry and a read-only reviewer using the review-diff
+skill or equivalent. Resolve canonical account IDs including aliases outside
+the worker and reviewer prompts. The authenticated client returns
+`{ principal, report }`. Derive principal from transport credentials, never
+model output. Bind the report to id, parent, commit and tree. Require verdict
+`approve`, an empty blockers array and an evidence reference. Persist and
+verify that evidence in the client before returning it. Do not send credentials
+or the local cwd path to a remote service. Give it the exact candidate diff.
+
+Local validation runs first. A failed review stops the batch. A changed base
+requires rebuilding and reviewing again. Keep publication conditional on the
+expected parent, repository checks and authorization. This hook does not
+authenticate providers, submit GitHub approvals or enable an external service.
+
 ## Share feature context across clients
 
 From a clean repository root with a committed progress entry, use the same command
