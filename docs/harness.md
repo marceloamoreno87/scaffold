@@ -78,6 +78,34 @@ node .agents/skills/clean-arch/scripts/scaffold.mjs ExampleProject --yes --harne
 
 Choose `backend-n-nextjs` or `--db` when the foundation calls for them. Without `--harness`, the generator creates a standalone project with its own scripts and instructions in an empty directory.
 
+## Budget worker tokens and cost
+
+Add an optional budget to a trusted runWave adapter. A CLI adapter module can
+export the same budget alongside runTask, integrateBatch and isIntegrated.
+
+```js
+import { waveBudget } from './scripts/wave-budget.mjs';
+
+const budget = waveBudget({
+  limit: { tokens: 100000, micros: 2000000 },
+  ceiling: id => workerLimits.get(id),
+  usage: id => provider.readFinalUsage(runId, id),
+});
+const report = await runWave(tasks, 4, { ...adapter, budget });
+```
+
+Use integer total tokens and millionths of one consistent currency. Set both
+positive ceilings synchronously per task and enforce them at the provider.
+The coordinator reserves an entire batch before dispatch. A budget stop leaves
+that batch pending. Final usage must include failed attempts and retries. Only
+unused capacity is refunded. Missing or excessive usage stops integration at
+the metering stage and blocks reuse. Reconcile with the provider before restart.
+
+Inspect report.budget.available and blocked. This in-memory ledger covers
+worker calls in one coordinator. Persist balances externally across restarts
+and coordinate shared accounts centrally. Budget independent reviewers and
+other services separately. No billing account or pricing assumptions are built in.
+
 ## Require independent review in the integration queue
 
 For new or existing projects, opt in by using the following queue as the
