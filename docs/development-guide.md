@@ -529,3 +529,15 @@ Run commands at the project root. For an existing project, consult the adaptatio
 For ports, migrations, worktrees, and statuses, consult the [operations reference](harness.md). For other skills, see the [design guide](design-workflow.md), [architecture procedures](../plugins.md), and [pstack examples](pstack.md). Project rules live in [AGENTS.md](../AGENTS.md).
 
 To review the documents your agent produces, consult the [PRD and progress format](../.agents/skills/prd-writer/references/prd-format.md), the [specification and plan template](../.agents/skills/spec-writer/references/feature-template.md), and the [contract template with a worked example](../.agents/skills/spec-writer/references/contract-template.md).
+
+## Run the portable acceptance pilot
+
+From the scaffold checkout, run `node --test scripts/test/portable-pilot.test.mjs`.
+It creates two disposable Git repositories and uses the local project runner,
+journey selection, release gate and trace verifier. No model credentials are needed.
+
+One case starts empty. The other has a CLI, a native test and existing instruction
+files. Both must reject the missing JSON feature before the change and pass after
+it, including the original plain output. The pilot checks local merges and runs the
+CLI behind a simulated smoke response. CI metadata, transport and telemetry are
+fixtures. This does not install a client, call an agent or deploy anything.
