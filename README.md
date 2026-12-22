@@ -15,6 +15,28 @@ Use Claude Code, Codex, Antigravity or another agentic IDE or CLI. Start with [A
 - [Local architecture and analysis skills](plugins.md)
 - [Feature progress](docs/prd_progress.json)
 
+## Adopt from a dedicated Scaffold Git clone
+
+Use a trusted, unmodified template clone and an existing, separate destination
+directory. For a new project create an empty directory first. For existing code
+use a clean branch or worktree, record native tests and review the preview.
+Run from the template root. Save the reported source revision for updates.
+
+```bash
+node scripts/adopt.mjs ../my-project
+node scripts/adopt.mjs ../my-project --apply
+```
+
+The default is a read-only preview. Apply copies missing files from the committed
+HEAD distribution only. The report lists add, same, conflict and blocked paths.
+Exit 1 means review is required. Conflicts are skipped while additions proceed.
+Blocked paths such as symlinks prevent all writes. Exit 2 means an error. Inspect
+partial additions after an interruption. Keep the target idle during installation.
+
+Review client settings before trusting the destination. Reconcile conflicts manually,
+preserve local instructions and rerun native checks. Application code, project commands,
+Git history and GitHub workflows are not installed. Run the checks below in the target.
+
 ## Check the scaffold
 
 Run from the repository root.
