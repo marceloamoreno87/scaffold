@@ -1,6 +1,6 @@
 # Project harness
 
-The project harness organizes development in Codex from requirements through specification, planning, contract definition, implementation, evaluation, and fixes. The skills, scripts, templates, and validators ship with the project. The initial repository has no defined features or generated application.
+The project harness organizes development across agentic IDEs and CLIs from requirements through specification, planning, contract definition, implementation, evaluation, and fixes. The skills, scripts, templates, and validators ship with the project. The initial repository has no defined features or generated application.
 
 For step-by-step walkthroughs for new and existing projects, see the [development guide](development-guide.md).
 
@@ -18,7 +18,7 @@ For step-by-step walkthroughs for new and existing projects, see the [developmen
 | `docs/prd_progress.json` | Feature execution state, initially empty |
 | `.codex/harness-sources.json` | Provenance of references incorporated into the scaffold |
 
-The existing personal configuration supplies the model, reasoning effort, permissions, MCP servers, and ai-memory hooks. This checkout was marked trusted in its original Codex environment. On another machine, the user controls trust locally. The setup script preserves permissions.
+Use your client’s local model, permissions and trust settings. No personal profile or memory service is required for the shared checks. Codex-specific configuration and roles apply only when using that client.
 
 Codex discovers project skills in `.agents/skills/`. The four resources previously provided by the Full Cycle marketplace ship as local skills with their commands and full procedures. They use scaffold files and tools available in the session and work without a plugin installation or personal plugin cache.
 
@@ -107,7 +107,7 @@ When upgrading a project with old completions missing `report_path`, context has
 See the four architecture and analysis skills and their examples in [plugins.md](../plugins.md). When copying the scaffold, include the hidden directories and validate the resources in the new environment.
 
 ```bash
-./scripts/setup-codex.sh
+node scripts/check-harness.mjs
 ```
 
 The script validates the local distribution using Node.js and Bash. It works with an empty profile and outside Git, without invoking the Codex CLI, installing plugins, or downloading files. Personal tool installation and configuration remain under the user's control.
@@ -122,7 +122,7 @@ Codex lists local skills on the next discovery refresh. If a session still lists
 node scripts/check-harness.mjs
 node --test scripts/test/*.test.mjs
 node --test .agents/skills/clean-arch/scripts/scaffold/test/*.test.mjs
-./scripts/setup-codex.sh
+node scripts/check-harness.mjs
 ```
 
 These checks exercise local resources and scripts. Tests validate a copy of the scaffold using an empty profile with plugin and download tools blocked. They also cover invalid completions, stale evaluation inputs, transactional progress, feature locks, evidence redaction, and parallel-worker failure reporting. Setup fails if a bundled procedure is missing. To validate configuration with the CLI without starting a session, run `codex --strict-config app-server --print-startup-config` and keep the output private because it may contain local details. Application tests, gates, and journeys run once the application exists. The full parallel workflow requires specified features, a base commit, and working environments. The initial scaffold contains only the harness.

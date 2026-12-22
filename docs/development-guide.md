@@ -1,6 +1,12 @@
 # Scaffold development guide
 
-The harness helps you answer three questions when developing with Codex. **What did we agree to deliver?** The PRD and the contract record that agreement. **What changed?** The implementation and its report show the changes. **What proves that it works?** The evaluator runs the agreed operations and records what happened in each case.
+The harness helps you answer three questions when developing with your agent. **What did we agree to deliver?** The PRD and the contract record that agreement. **What changed?** The implementation and its report show the changes. **What proves that it works?** The evaluator runs the agreed operations and records what happened in each case.
+
+Start from [AGENTS.md](../AGENTS.md) in any IDE or CLI. The template includes
+CLAUDE.md, GEMINI.md and .agents/rules/scaffold.md as short pointers. Explicitly
+attach AGENTS.md if the active client does not load the pointer. Keep the
+distribution metadata under .codex/ for harness validation. The shared checks
+run without an agent binary. Use provider-specific adapters only when selected.
 
 Choose the walkthrough that matches your starting point.
 
@@ -12,7 +18,7 @@ Choose the walkthrough that matches your starting point.
 | Implementation is finished and I need to decide whether to accept it | [Check the delivery](#check-the-delivery) | A decision supported by contract items and gate results |
 | I want to choose a skill or investigate a specific issue | [Shortcuts by task](#shortcuts-by-task) | An investigation, review, or fix scoped to the request |
 
-**How to use the examples.** Run Bash blocks in a terminal at the indicated project root. Send plain-text blocks to Codex with the **target project** open. A name starting with `$` selects a skill, a procedure the agent follows. You can also describe your task in ordinary language. The products, IDs, and expected outcomes in this guide are examples. Use the feature IDs the agent records in your PRD.
+**How to use the examples.** Run Bash blocks in a terminal at the indicated project root. Send plain-text blocks to your agent with the **target project** open. A name such as `$stack-setup` refers to `.agents/skills/stack-setup/SKILL.md`. If your tool does not support that shortcut, ask it to read the file and follow the procedure. You can also describe your task in ordinary language. The products, IDs, and expected outcomes in this guide are examples. Use the feature IDs the agent records in your PRD.
 
 **Four terms used in both walkthroughs**
 
@@ -65,7 +71,7 @@ If you already have a dedicated copy of the scaffold for your product, skip stra
   destination=../support-desk
   mkdir "$destination"
   mkdir "$destination/.codex"
-  cp -R .agents .playwright docs scripts .gitignore AGENTS.md README.md plugins.md "$destination/"
+  cp -R .agents .playwright docs scripts .gitignore AGENTS.md CLAUDE.md GEMINI.md README.md plugins.md "$destination/"
   cp -R .codex/agents .codex/config.toml .codex/harness-sources.json "$destination/.codex/"
   git -C "$destination" init
 )
@@ -74,16 +80,16 @@ If you already have a dedicated copy of the scaffold for your product, skip stra
 Once the copy succeeds, open a terminal in the new directory and check the setup.
 
 ```bash
-./scripts/setup-codex.sh
+node scripts/check-harness.mjs
 node --test scripts/test/*.test.mjs
 ./scripts/init.sh
 ```
 
-**What to expect.** Setup uses Node.js and Bash to check the local skills, references, and scripts. The tests exercise the harness. If the application does not exist yet, the last command reports that the harness is ready and the application foundation still needs to be created. That is the expected result at this stage. Open Codex in the same directory. Project skills live in `.agents/skills/`.
+**What to expect.** Setup uses Node.js and Bash to check the local skills, references, and scripts. The tests exercise the harness. If the application does not exist yet, the last command reports that the harness is ready and the application foundation still needs to be created. That is the expected result at this stage. Open your agent in the same directory. Project skills live in `.agents/skills/`.
 
 ### 2. Turn the idea into three deliverables
 
-Paste this request into Codex. It identifies the user, the action they need to take, and a condition for success.
+Paste this request into your agent. It identifies the user, the action they need to take, and a condition for success.
 
 ```text
 $prd-writer Let's build a ticket desk for an internal support team.
@@ -211,7 +217,14 @@ The three features are sequential in this example. F08 covers both F07 input pat
 
 ### 1. Integrate the harness into the existing project
 
-Open Codex at the application root. If the harness is already integrated, continue to the next step. Otherwise, provide the actual path to a scaffold copy. Start with a plain-language request because the template's skills might not yet be in the project's catalog.
+Work in an isolated branch or worktree. Record the existing test baseline first.
+Compare instruction files, workspace rules, scripts and CI by path. Merge links
+into existing files where appropriate. Never copy the template over the project
+root or replace its PRD, configuration, CI or history. When a skill or script
+collides, resolve the overlap before enabling it. Verify the native suite again
+and compare the result with the baseline.
+
+Open your agent at the application root. If the harness is already integrated, continue to the next step. Otherwise, provide the actual path to a scaffold copy. Start with a plain-language request because the template's skills might not yet be in the project's catalog.
 
 ```text
 I want to use the harness from /path/to/scaffold in this project.
@@ -222,7 +235,7 @@ Adapt the environment and test paths to our actual layout. Keep the application 
 Show what was integrated, which commands you ran, and what remains pending.
 ```
 
-**Check the integration.** Review overlaps in `AGENTS.md`, `.agents/`, `.codex/`, `docs/`, and `scripts/` across both sources. Preserve existing IDs and evaluation records. Run `./scripts/setup-codex.sh` in the integrated distribution and run the product's native tests. Record the result of each separately. If newly copied skills are missing from the current session, reopen Codex at the target project's root.
+**Check the integration.** Review overlaps in `AGENTS.md`, `.agents/`, `.codex/`, `docs/`, and `scripts/` across both sources. Preserve existing IDs and evaluation records. Run `node scripts/check-harness.mjs` in the integrated distribution and run the product's native tests. Record the result of each separately. If newly copied skills are missing from the current session, reopen your agent at the target project's root.
 
 Use `$stack-setup` to detect the stack and write `scaffold.config.json` with the commands the project already uses. It supports single packages, monorepos, libraries, and CLIs. Record any unmet prerequisites and existing failures.
 
@@ -371,7 +384,7 @@ Next, request `$evaluator F07` to evaluate the whole feature. For a quick diagno
 
 **What do I actually type?** For a new product, start with `$prd-writer`. For a change to an unfamiliar system, start with `$project-analyzer how` and use `$map-verification` if you need a baseline. Once the PRD identifies the feature, use `$spec-writer F02`. With the contract ready, `$implement-and-evaluate F02` runs the delivery cycle. Substitute your feature ID.
 
-Use the examples below as a menu. Pick the row that matches the decision in front of you and send its prompt to Codex. Replace bracketed values with real paths, IDs, or revisions from your checkout. The last column tells you what to inspect before taking the next step.
+Use the examples below as a menu. Pick the row that matches the decision in front of you and send its prompt to your agent. Replace bracketed values with real paths, IDs, or revisions from your checkout. The last column tells you what to inspect before taking the next step.
 
 | What do you need to decide? | Jump to the examples |
 |---|---|
@@ -496,7 +509,7 @@ F02 and F03 share ticket state, and F08 depends on F07's two input paths. Run th
 | Compare two versions of a skill | `$evaluate-skill Compare [previous-skill-path] and [revised-skill-path] in separate sessions on the same CLI diff. Hold inputs, permissions, and model configuration constant and judge anonymized outputs.` | A side-by-side result grounded in the same criteria, including ties or regressions. |
 | Evaluate existing agent outputs | `$evaluate-skill Assess [first-review-path] and [second-review-path] against the known F07 case. Use the saved outputs and state what you can verify about how they were produced.` | An assessment with provenance and limitations when a controlled rerun is unavailable. |
 
-**Resume tomorrow.** Ask Codex, “Check the PRD, progress, this feature's latest report, and the Git working tree. Identify the last verified item and continue from the first outstanding item.” If the team uses ai-memory and there is a handoff, request it along with these checks. Current files and decisions in the conversation determine scope.
+**Resume tomorrow.** Ask your agent, “Check the PRD, progress, this feature's latest report, and the Git working tree. Identify the last verified item and continue from the first outstanding item.” If the team uses ai-memory and there is a handoff, request it along with these checks. Current files and decisions in the conversation determine scope.
 
 ## Command reference
 
@@ -504,7 +517,7 @@ Run commands at the project root. For an existing project, consult the adaptatio
 
 | Command | When to use it and what to expect |
 |---|---|
-| `./scripts/setup-codex.sh` | After copying or integrating the harness. Validates local resources using Node.js and Bash. |
+| `node scripts/check-harness.mjs` | After copying or integrating the harness. Validates local resources using Node.js and Bash. |
 | `node --test scripts/test/*.test.mjs` | Runs the harness tests. The project and feature contract define the product tests. |
 | `./scripts/init.sh` | Before working with the application. Runs the declared setup, starts the services, and prints local URLs. |
 | `node scripts/project.mjs test` | Runs the application tests. Add a kind such as `unit`, or `file <path>`. |
@@ -515,4 +528,4 @@ Run commands at the project root. For an existing project, consult the adaptatio
 
 For ports, migrations, worktrees, and statuses, consult the [operations reference](harness.md). For other skills, see the [design guide](design-workflow.md), [architecture procedures](../plugins.md), and [pstack examples](pstack.md). Project rules live in [AGENTS.md](../AGENTS.md).
 
-To review the documents Codex produces, consult the [PRD and progress format](../.agents/skills/prd-writer/references/prd-format.md), the [specification and plan template](../.agents/skills/spec-writer/references/feature-template.md), and the [contract template with a worked example](../.agents/skills/spec-writer/references/contract-template.md).
+To review the documents your agent produces, consult the [PRD and progress format](../.agents/skills/prd-writer/references/prd-format.md), the [specification and plan template](../.agents/skills/spec-writer/references/feature-template.md), and the [contract template with a worked example](../.agents/skills/spec-writer/references/contract-template.md).

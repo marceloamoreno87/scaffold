@@ -10,7 +10,21 @@ The scaffold supports any language, framework, database, and repository layout, 
 
 The harness lives in `.agents/skills/`, `.codex/`, and `scripts/`. See the [harness reference](docs/harness.md) for operation and configuration.
 
-Current user requirements and instructions take precedence over templates. Use ai-memory according to the global instructions for history and handoffs. Check recalled facts against current files. The repository and conversation hold authoritative requirements and approvals.
+Current user requirements and instructions take precedence over templates. When available, use ai-memory according to the global instructions for history and handoffs. Check recalled facts against current files. The repository and conversation hold authoritative requirements and approvals.
+
+## Portable entry point
+
+Start here in any agentic IDE or CLI. Treat skill names as references to
+`.agents/skills/<name>/SKILL.md`. If native discovery is unavailable, read that
+file directly and resolve its references relative to the skill directory.
+Use the active tool's equivalent capabilities. Keep approval boundaries intact.
+If a required capability is unavailable, record the blocked step and continue
+independent checks. Do not launch another agent CLI just to read a skill.
+
+Read the [development guide](docs/development-guide.md) for new or existing
+projects. Preserve existing instructions, native tests, stack and progress on
+adoption. On handoff, check the working tree, feature contract, latest evidence
+and remaining steps. The workflow does not depend on a shared chat history.
 
 ## Development workflow
 
