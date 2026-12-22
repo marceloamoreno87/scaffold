@@ -19,6 +19,7 @@ async function verifiedTasks(tasks, adapter, prior = new Set()) {
 }
 
 export async function runWave(tasks, limit, adapter) {
+  const { budget } = adapter;
   const initial = planWave(tasks, limit);
   for (const name of ['isIntegrated', 'runTask', 'integrateBatch']) {
     if (typeof adapter[name] !== 'function') throw new Error('Missing adapter method ' + name);
@@ -30,12 +31,16 @@ export async function runWave(tasks, limit, adapter) {
   const batches = !done.size ? initial.batches : remaining.length ? planWave(remaining, limit).batches : [];
   const byId = new Map(tasks.map(task => [task.id, task]));
   const report = (stage, failed = []) => ({
+    ...(budget === undefined ? {} : { budget: budget.status() }),
     stage, failed, integrated: [...done], pending: tasks.map(t => t.id).filter(id => !done.has(id)),
   });
 
   for (const ids of batches) {
     const batch = ids.map(id => byId.get(id));
+    const settle = budget === undefined ? undefined : budget.reserve(structuredClone(batch));
+    if (budget !== undefined && typeof settle !== 'function') return report('budget', ids);
     const outcomes = await Promise.allSettled(batch.map(async task => adapter.runTask(structuredClone(task))));
+    if (settle && await settle() !== true) return report('metering', ids);
     const failed = ids.filter((_, i) => outcomes[i].status !== 'fulfilled' || outcomes[i].value !== true);
     if (failed.length) return report('worker', failed);
     if (await adapter.integrateBatch(structuredClone(batch)) !== true) return report('integration', ids);
