@@ -106,6 +106,36 @@ worker calls in one coordinator. Persist balances externally across restarts
 and coordinate shared accounts centrally. Budget independent reviewers and
 other services separately. No billing account or pricing assumptions are built in.
 
+## Adapt wave concurrency
+
+Keep the runWave limit as a hard upper bound. Add an optional adaptive policy
+to a trusted adapter or export it from the CLI adapter module.
+
+```js
+const adaptive = {
+  initial: 1,
+  targetMs: 60000,
+  pressure: async ({ width, limit, previous }) => {
+    const state = await projectCapacity();
+    if (state.rateLimited) return 'pause';
+    return state.backlogged ? 'busy' : 'healthy';
+  },
+};
+const result = await runWave(tasks, 8, { ...adapter, budget, adaptive });
+```
+
+Provide projectCapacity from trusted telemetry. The example values are local
+policy choices. The first sample has previous set to null. Subsequent samples
+include previous.size and previous.elapsedMs through integration and verification.
+A healthy full batch within target adds one slot. Busy or slow batches halve
+the width, rounded down to at least one. Only planned batches are split.
+Dependencies and conflicting writes retain their original boundaries.
+
+Pause returns stage capacity before reserving more budget. Resume with runWave
+and the remaining ledger after capacity recovers. Invalid feedback aborts.
+Worker and integration failures still stop the wave. Without adaptive, the
+original static plan runs unchanged.
+
 ## Require independent review in the integration queue
 
 For new or existing projects, opt in by using the following queue as the
