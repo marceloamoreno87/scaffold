@@ -1,3 +1,4 @@
+import { evaluationContext } from '../evaluation-context.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -25,7 +26,7 @@ function setup(t) {
   const run = (script = 'handoff', id = 'F01', input = notes) => spawnSync(process.execPath,
     [fileURLToPath(new URL('../' + script + '.mjs', import.meta.url)), id],
     { cwd, encoding: 'utf8', input: JSON.stringify(input) });
-  return { cwd, git, write, run, file: join(cwd, 'handoffs/F01.json') };
+  return { cwd, git, write, run, file: join(cwd, 'docs/handoffs/F01.json') };
 }
 
 test('records only explicit notes and leaves progress unchanged', t => {
@@ -49,8 +50,8 @@ test('rejects invalid IDs, missing evidence and unknown fields without writing',
 
 test('never follows a symlinked handoff directory', t => {
   const { cwd, run, git } = setup(t);
-  symlinkSync('docs', join(cwd, 'handoffs'));
-  git('add', 'handoffs');
+  symlinkSync('.', join(cwd, 'docs/handoffs'));
+  git('add', 'docs/handoffs');
   git('commit', '-qm', 'link');
   assert.equal(run().status, 2);
   assert.ok(!existsSync(join(cwd, 'docs/F01.json')));
@@ -84,7 +85,7 @@ test('missing, dirty or invalid snapshots never return context', t => {
   const record = JSON.parse(readFileSync(file));
   for (const patch of [{ revision: '0'.repeat(40) }, { status: 'pending' }, { id: 'F02' },
     { notes: { ...notes, evidence: ['missing'] } }]) {
-    write('handoffs/F01.json', JSON.stringify({ ...record, ...patch }));
+    write('docs/handoffs/F01.json', JSON.stringify({ ...record, ...patch }));
     commit(git);
     const result = run('resume');
     assert.equal(result.status, 2);
@@ -131,7 +132,41 @@ test('rejects an existing snapshot from a divergent branch', t => {
   assert.equal(run().status, 0);
   commit(git);
   git('checkout', '-q', '--detach', base);
-  git('checkout', 'other-client', '--', 'handoffs/F01.json');
+  git('checkout', 'other-client', '--', 'docs/handoffs/F01.json');
   commit(git);
   assert.equal(run('resume').status, 2);
+});
+
+test('handoff saves preserve the implementation digest, source edits invalidate it', t => {
+  const { cwd, git, write, run } = setup(t);
+  mkdirSync(join(cwd, 'docs/F01-parser'));
+  write('docs/F01-parser/contract.md', 'Parser');
+  write('docs/PRD.md', 'Read input');
+  write('parser.js', 'export const version = 1;');
+  commit(git);
+  const digest = () => evaluationContext('F01', cwd).implementation_sha256;
+  const initial = digest();
+  for (const summary of ['First', 'Second']) {
+    assert.equal(run('handoff', 'F01', { ...notes, summary }).status, 0);
+    commit(git);
+    assert.equal(digest(), initial);
+    const result = run('resume');
+    assert.equal(result.status, 0);
+    assert.equal(JSON.parse(result.stdout).notes.summary, summary);
+  }
+  write('parser.js', 'export const version = 2;');
+  assert.notEqual(digest(), initial);
+});
+
+test('legacy handoffs remain readable until a new record takes precedence', t => {
+  const { git, run } = setup(t);
+  assert.equal(run().status, 0);
+  git('add', 'docs/handoffs');
+  git('mv', 'docs/handoffs', 'handoffs');
+  commit(git);
+  assert.equal(run('resume').status, 0);
+  assert.equal(run('handoff', 'F01', { ...notes, summary: 'New record' }).status, 0);
+  commit(git);
+  assert.equal(JSON.parse(run('resume').stdout).notes.summary, 'New record');
+  assert.equal(git('diff', 'HEAD~1', '--name-only'), 'docs/handoffs/F01.json');
 });

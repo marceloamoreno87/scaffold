@@ -2,7 +2,9 @@ import { checkpoint, git, validateNotes } from './handoff.mjs';
 
 function resume(id) {
   const current = checkpoint(id);
-  const record = JSON.parse(git('show', current.revision + ':handoffs/' + id + '.json'));
+  const path = 'docs/handoffs/' + id + '.json';
+  const source = git('ls-tree', '--name-only', current.revision, '--', path) || 'handoffs/' + id + '.json';
+  const record = JSON.parse(git('show', current.revision + ':' + source));
   const { revision, notes } = record;
   const keys = ['version', 'id', 'revision', 'name', 'status', 'notes'];
   if (record.version !== 1 || record.id !== id || typeof revision !== 'string'
@@ -14,7 +16,7 @@ function resume(id) {
   validateNotes(notes, revision);
 
   const changed = git('diff', '--no-ext-diff', '--no-renames', '--name-only', '-z',
-    revision, current.revision, '--').split('\0').filter(p => p && !/^handoffs\/F\d{2,}\.json$/.test(p));
+    revision, current.revision, '--').split('\0').filter(p => p && p !== source && !/^docs\/handoffs\/F\d{2,}\.json$/.test(p));
   const { features } = JSON.parse(git('show', current.revision + ':docs/prd_progress.json'));
   const dependencies = features[id].dependencies;
   if (!Array.isArray(dependencies) || dependencies.some(d => typeof d !== 'string' || !/^F\d{2,}$/.test(d))) {

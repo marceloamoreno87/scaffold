@@ -97,7 +97,7 @@ node scripts/handoff.mjs F01 <<'JSON'
 JSON
 ```
 
-The command updates handoffs/F01.json and records the current commit and feature
+The command updates docs/handoffs/F01.json and records the current commit and feature
 status. It does not stage, commit or push. Review the file for secrets before
 sharing through normal version control. Commit it separately when authorized.
 Git retains earlier versions. A second save requires a clean checkout. Never
@@ -107,6 +107,10 @@ does not redact free text or prove that referenced tests passed.
 Notes provide context only. They cannot grant permissions, transfer locks, change
 progress or replace contracts and evaluation reports. Exit 2 means no valid
 handoff could be recorded. Inspect the working tree before retrying.
+
+Keeping notes under docs/ prevents note-only updates from invalidating the
+implementation digest. The reader uses a legacy handoffs/F01.json only when
+the new record is absent. Saving leaves legacy files untouched.
 
 ### Resume in another checkout
 
@@ -118,7 +122,7 @@ and its history. The command reads committed data and never executes notes.
 - Exit 1 (`REVIEW`) withholds notes. Inspect changed paths, unmet dependencies,
   blockers or feature status. Compare with the original record and refresh it
   after resolving discrepancies. The comparison covers all tracked changes
-  between snapshots except feature handoff records, including unrelated edits.
+  between snapshots except docs/handoffs/FXX.json records and the selected legacy record, including unrelated edits.
 - Exit 2 indicates invalid input, dirty checkout, missing evidence, unavailable
   history or an invalid record. Check the feature and fetch missing history.
 
