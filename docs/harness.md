@@ -109,6 +109,43 @@ requires rebuilding and reviewing again. Keep publication conditional on the
 expected parent, repository checks and authorization. This hook does not
 authenticate providers, submit GitHub approvals or enable an external service.
 
+## Repair a reproducible CI failure
+
+Use this opt-in adapter on a disposable PR branch in an isolated runner.
+Configure one known application file from trusted policy. Never accept paths,
+commands, reviewer IDs or publication targets from logs or model output.
+
+```js
+import { ciRepair } from './scripts/repair-ci.mjs';
+
+const repair = ciRepair({
+  root, currentBase, validate, publish, reviewer, review,
+  file: 'src/parser.js', check: 'unit', fixer: 'repair-service',
+  reserve, reproduce, propose,
+});
+await repair({ commit, name: 'unit', conclusion: 'failure' });
+```
+
+Authenticate the CI event before calling repair. Bind currentBase and publish
+to the PR branch. Exclude repair-generated commits from triggers to avoid
+loops. Keep the reviewer independent of both the original author and fixer.
+Use the reviewed queue policy above and provide these callbacks.
+
+- reserve({ id }) atomically claims the revision once in a durable project
+  store. Return true only on first acquisition. Keep the claim on failure.
+- reproduce({ commit, check }) reruns the original check in a separate clean
+  sandbox. Return 'failed' only for the same reproducible application failure.
+- propose({ source, file, commit, check }) returns replacement text only.
+  Provide redacted diagnostics through trusted project context.
+- validate({ cwd }) reruns the failed check and full required suite in the
+  candidate checkout. Return true only on success. Sandbox untrusted code.
+
+The candidate uses a temporary Git index and a detached validation worktree.
+Limits include one existing non-executable text file, a 1 MiB replacement and
+200 changed lines. Path classification is heuristic. Do not allow configuration,
+tests or sensitive files. On false or exceptions, stop and inspect the branch
+and evidence before further action. No listener or provider is enabled by default.
+
 ## Share feature context across clients
 
 From a clean repository root with a committed progress entry, use the same command
