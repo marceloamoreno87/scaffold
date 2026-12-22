@@ -37,6 +37,24 @@ Review client settings before trusting the destination. Reconcile conflicts manu
 preserve local instructions and rerun native checks. Application code, project commands,
 Git history and GitHub workflows are not installed. Run the checks below in the target.
 
+## Update an existing installation
+
+Use a full template clone with the installed revision in its history. Supply the
+exact 40-character revision recorded at the last adoption. Never guess a baseline.
+
+```bash
+node scripts/adopt.mjs ../my-project --from "$INSTALLED_SHA"
+node scripts/adopt.mjs ../my-project --from "$INSTALLED_SHA" --apply
+```
+
+Review before applying. Byte-identical copies of the previous version can be
+updated. Local-only changes are kept as customized. Changes on both sides require
+manual reconciliation. Local deletions and files retired upstream are reported
+for review and left alone. New files may be added. Update decisions compare bytes,
+not file permissions. File replacements are individual, not a batch transaction.
+Keep a clean, idle checkout and inspect the diff and native tests before recording
+the new revision. Without a known baseline, use the add-only preview above.
+
 ## Check the scaffold
 
 Run from the repository root.
