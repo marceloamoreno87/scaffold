@@ -81,6 +81,32 @@ Review client settings before trusting the destination. Reconcile conflicts manu
 preserve local instructions and rerun native checks. Application code, project commands,
 Git history and GitHub workflows are not installed. Run the checks below in the target.
 
+## Add optional GitHub Actions checks
+
+Default adoption leaves workflows alone. After adoption, merge the unmodified
+scripts/check-pr-size.mjs and scripts/classify-change.mjs into the destination
+base branch first. Use a clean checkout of that branch at the Git root. From
+the trusted Scaffold clone, preview the separate CI step and inspect
+[scripts/templates/scaffold-pr.yml](scripts/templates/scaffold-pr.yml).
+
+```bash
+node scripts/start.mjs ../my-project --ci-only --json
+node scripts/start.mjs ../my-project --ci-only --apply
+```
+
+Only .github/workflows/scaffold-pr.yml can be added. Existing workflows are
+never replaced. Conflicts require manual reconciliation. Missing or different
+policy files in HEAD, the index or the working tree block installation.
+The installer cannot confirm the remote base. Review and submit the workflow
+in a separate PR. Verify the Scaffold PR job before requiring it in branch rules.
+
+The read-only job reports change risk and checks size against the base branch
+policies (default 200 changed lines, 8 files, no binary changes). Risk is
+advisory. Keep native tests, deployment and branch protection in the project.
+Review workflow edits separately. No secrets, pushes or rule changes are needed
+by the installer. To roll back, remove the added workflow through normal review
+after checking required statuses.
+
 ## Update an existing installation
 
 Use a full template clone with the installed revision in its history. Supply the
