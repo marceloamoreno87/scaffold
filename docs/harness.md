@@ -78,6 +78,36 @@ node .agents/skills/clean-arch/scripts/scaffold.mjs ExampleProject --yes --harne
 
 Choose `backend-n-nextjs` or `--db` when the foundation calls for them. Without `--harness`, the generator creates a standalone project with its own scripts and instructions in an empty directory.
 
+## Share feature context across clients
+
+From a clean repository root with a committed progress entry, use the same command
+in any terminal. Use the existing feature lock and a single writer per feature.
+Replace the example with reviewed, non-sensitive notes. Evidence paths must point
+to files in the current commit. Use an empty list if no evidence exists yet.
+
+```sh
+node scripts/handoff.mjs F01 <<'JSON'
+{
+  "summary": "Implemented parser",
+  "decisions": ["Retain plain output"],
+  "blockers": [],
+  "next": "Check JSON errors",
+  "evidence": ["docs/report.md"]
+}
+JSON
+```
+
+The command updates handoffs/F01.json and records the current commit and feature
+status. It does not stage, commit or push. Review the file for secrets before
+sharing through normal version control. Commit it separately when authorized.
+Git retains earlier versions. A second save requires a clean checkout. Never
+include credentials, conversation transcripts or customer data. Field validation
+does not redact free text or prove that referenced tests passed.
+
+Notes provide context only. They cannot grant permissions, transfer locks, change
+progress or replace contracts and evaluation reports. Exit 2 means no valid
+handoff could be recorded. Inspect the working tree before retrying.
+
 ## Progress
 
 `docs/prd_progress.json` uses `schema_version: 1`. The detailed schema is in `.agents/skills/prd-writer/references/prd-format.md`. The PRD defines names, priorities, dependencies, and waves. The JSON file records execution.
