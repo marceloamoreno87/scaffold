@@ -1,0 +1,23 @@
+name: Scaffold PR
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  scaffold-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check risk and size with target branch policies
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          for policy in classify-change check-pr-size; do
+            git show "$BASE:scripts/$policy.mjs" > "$RUNNER_TEMP/$policy.mjs"
+            node "$RUNNER_TEMP/$policy.mjs" --base "$BASE" --head "$HEAD_SHA"
+          done

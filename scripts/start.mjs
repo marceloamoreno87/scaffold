@@ -3,17 +3,18 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { diagnose } from './doctor.mjs';
 
-const usage = 'Usage: node scripts/start.mjs <directory> [--apply] [--json]';
+const usage = 'Usage: node scripts/start.mjs <directory> [--ci-only] [--apply] [--json]';
 
 function start() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    apply: { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean' },
+    'ci-only': { type: 'boolean' }, apply: { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean' },
   } });
   if (values.help) return console.log(usage);
   if (positionals.length !== 1) throw new Error(usage);
   const before = diagnose(positionals[0]);
   const mode = before.empty ? 'new' : 'existing';
   const args = [fileURLToPath(new URL('./adopt.mjs', import.meta.url)), before.root];
+  if (values['ci-only']) args.push('--ci-only');
   if (values.apply && !before.blocked.length) args.push('--apply');
   const child = spawnSync(process.execPath, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   if (![0, 1].includes(child.status)) throw new Error(child.stderr?.trim() || 'Adoption failed');
@@ -24,7 +25,12 @@ function start() {
   const conflicts = paths('conflict');
   const additions = paths('add');
   const next = [];
-  if (blocked.length) {
+  if (values['ci-only']) {
+    if (blocked.length) next.push('Check blocked paths and commit both unmodified policies at the project Git root first.');
+    else if (conflicts.length) next.push('Keep the existing workflow and reconcile it manually.');
+    else if (!applied && additions.length) next.push('Review scripts/templates/scaffold-pr.yml and repeat with --ci-only --apply.');
+    else next.push('Review the workflow diff and verify Scaffold PR on a test pull request.');
+  } else if (blocked.length) {
     next.push('Review blocked paths before retrying. No installation through symlinks.');
   } else {
     if (conflicts.length) next.push('Reconcile conflicts manually. Keep local instructions and native tests.');
@@ -42,7 +48,7 @@ function start() {
       next.push('Read AGENTS.md and docs/development-guide.md. Verify one small change against the original behavior.');
     }
   }
-  const report = { mode, revision, applied, additions, conflicts, blocked, state, next };
+  const report = { mode, ciOnly: Boolean(values['ci-only']), revision, applied, additions, conflicts, blocked, state, next };
   if (values.json) console.log(JSON.stringify(report, null, 2));
   else {
     console.log('Scaffold', mode, 'project', JSON.stringify(state.root), applied ? '(applied)' : '(preview)');

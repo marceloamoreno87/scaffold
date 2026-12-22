@@ -98,7 +98,7 @@ function quickstart(t) {
   git('commit', '-qm', 'quick start');
   const start = (...args) => spawnSync(process.execPath, [join(root, 'scripts/start.mjs'), target, ...args],
     { cwd: target, encoding: 'utf8' });
-  return { start, target, git };
+  return { start, target, git, root };
 }
 
 test('previews without writing and guides a new project through first setup', t => {
@@ -165,4 +165,70 @@ test('configured projects get verification commands without running them', t => 
   assert.equal(result.status, 0);
   assert.match(report.next.join(' '), /node scripts\/project.mjs test/);
   assert.ok(!existsSync(join(target, 'unexpected')));
+});
+
+function ciFixture(t) {
+  const { start, target, git, root } = quickstart(t);
+  const template = 'templates/scaffold-pr.yml';
+  mkdirSync(join(root, 'scripts/templates'));
+  copyFileSync(new URL('../' + template, import.meta.url), join(root, 'scripts', template));
+  for (const name of ['classify-change', 'check-pr-size']) {
+    writeFileSync(join(root, 'scripts', name + '.mjs'), 'console.log("trusted")');
+  }
+  git('add', 'scripts');
+  git('commit', '-qm', 'CI template');
+  const run = (...args) => start('--ci-only', '--json', ...args);
+  const workflow = join(target, '.github/workflows/scaffold-pr.yml');
+  const local = (...args) => execFileSync('git', args, { cwd: target });
+  local('init', '-q');
+  assert.equal(start('--apply').status, 0);
+  assert.ok(!existsSync(workflow));
+  assert.equal(run('--apply').status, 1);
+  assert.ok(!existsSync(workflow));
+  local('add', '.');
+  local('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'policies');
+  return { run, target, workflow, local };
+}
+
+test('CI is opt-in, scoped, repeatable and preserves existing workflows', t => {
+  const { run, target, workflow } = ciFixture(t);
+  const native = join(target, '.github/workflows/native.yml');
+  mkdirSync(join(target, '.github/workflows'), { recursive: true });
+  writeFileSync(native, 'native');
+  writeFileSync(join(target, 'README.md'), 'local');
+  const preview = JSON.parse(run().stdout);
+  assert.deepEqual(preview.additions, ['.github/workflows/scaffold-pr.yml']);
+  assert.ok(!existsSync(workflow));
+  assert.equal(run('--apply').status, 0);
+  const body = readFileSync(workflow, 'utf8');
+  assert.match(body, /contents: read/);
+  assert.match(body, /persist-credentials: false/);
+  assert.match(body, /git show "\$BASE:scripts/);
+  assert.doesNotMatch(body, /pull_request_target|secrets\./);
+  assert.deepEqual(JSON.parse(run('--apply').stdout).additions, []);
+  writeFileSync(workflow, 'custom');
+  assert.equal(run('--apply').status, 1);
+  assert.equal(readFileSync(workflow, 'utf8'), 'custom');
+  assert.equal(readFileSync(native, 'utf8'), 'native');
+  assert.equal(readFileSync(join(target, 'README.md'), 'utf8'), 'local');
+});
+
+test('CI rejects unsafe destinations and drift in either working or committed policy', t => {
+  const { run, target, workflow, local } = ciFixture(t);
+  const policy = join(target, 'scripts/check-pr-size.mjs');
+  const original = readFileSync(policy);
+  writeFileSync(policy, 'changed');
+  assert.equal(run('--apply').status, 1);
+  assert.ok(!existsSync(workflow));
+  local('add', 'scripts/check-pr-size.mjs');
+  writeFileSync(policy, original);
+  assert.equal(run('--apply').status, 1);
+  assert.ok(!existsSync(workflow));
+  local('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'change policy');
+  writeFileSync(policy, original);
+  assert.equal(run('--apply').status, 1);
+  assert.ok(!existsSync(workflow));
+  symlinkSync(target, join(target, '.github'));
+  assert.ok(JSON.parse(run('--apply').stdout).blocked.includes('.github/workflows/scaffold-pr.yml'));
+  assert.ok(!existsSync(join(target, 'workflows')));
 });

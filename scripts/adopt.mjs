@@ -65,10 +65,35 @@ function replace(target, file, previous) {
   }
 }
 
+function ciPlan(target, files) {
+  const template = files.find(f => f.path === 'scripts/templates/scaffold-pr.yml');
+  if (!template) throw new Error('Missing CI template');
+  const workflow = { ...template, path: '.github/workflows/scaffold-pr.yml' };
+  const policies = ['scripts/classify-change.mjs', 'scripts/check-pr-size.mjs'];
+  const check = (...args) => execFileSync('git', args, { cwd: target, encoding: 'utf8', stdio: 'pipe' });
+  const blocked = [];
+  for (const path of policies) {
+    const file = files.find(f => f.path === path);
+    if (!file) throw new Error('Missing CI policy ' + path);
+    try {
+      const entry = check('ls-tree', 'HEAD', '--', path);
+      const staged = check('ls-files', '--stage', '--', path);
+      if (!check('rev-parse', '--show-prefix').trim() && classify(target, file) === 'same'
+          && staged.includes(' ' + file.oid + ' 0\t' + path + '\n')
+          && ['100644', '100755'].some(mode => entry === mode + ' blob ' + file.oid + '\t' + path + '\n')) continue;
+    } catch {
+      // An uninitialized repository has no committed base policies.
+    }
+    blocked.push({ path, action: 'blocked' });
+  }
+  return { workflow, blocked };
+}
+
 function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true,
-    options: { apply: { type: 'boolean' }, from: { type: 'string' } } });
-  if (positionals.length !== 1) throw new Error('Usage: node scripts/adopt.mjs <existing-directory> [--from <full-commit>] [--apply]');
+    options: { 'ci-only': { type: 'boolean' }, apply: { type: 'boolean' }, from: { type: 'string' } } });
+  if (positionals.length !== 1) throw new Error('Usage: node scripts/adopt.mjs <existing-directory> [--from <full-commit> | --ci-only] [--apply]');
+  if (values['ci-only'] && values.from !== undefined) throw new Error('CI installation does not update files');
   const target = realpathSync(positionals[0]);
   const outside = (a, b) => relative(a, b).split(sep)[0] === '..';
   if (!stat(target).isDirectory() || !outside(source, target) || !outside(target, source)) {
@@ -81,8 +106,11 @@ function main() {
     git(['merge-base', '--is-ancestor', values.from, revision]);
     for (const file of distribution(values.from)) prior.set(file.path, file);
   }
-  const files = distribution(revision);
+  const distributionFiles = distribution(revision);
+  const ci = values['ci-only'] ? ciPlan(target, distributionFiles) : null;
+  const files = ci ? [ci.workflow] : distributionFiles;
   const plan = files.map(file => ({ path: file.path, action: classify(target, file, prior.get(file.path)) }));
+  if (ci) plan.push(...ci.blocked);
   const current = new Set(files.map(f => f.path));
   for (const path of prior.keys()) {
     if (!current.has(path)) plan.push({ path, action: 'retired' });
