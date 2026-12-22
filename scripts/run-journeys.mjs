@@ -10,7 +10,11 @@ function relativePath(value) {
 }
 
 export function readMap(file = 'verification/journeys.json') {
-  const entries = JSON.parse(readFileSync(file, 'utf8'));
+  return parseMap(readFileSync(file, 'utf8'));
+}
+
+export function parseMap(text) {
+  const entries = JSON.parse(text);
   if (!Array.isArray(entries) || !entries.length) throw new Error('Expected a nonempty journey array');
   const seen = new Set();
   for (const entry of entries) {

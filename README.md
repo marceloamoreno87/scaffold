@@ -184,6 +184,36 @@ Ask your agent to use `$stack-setup` first. It chooses a stack with you, or dete
 
 See [Testing](AGENTS.md#testing) for unit, integration, and single-test commands. The [configuration reference](.agents/skills/stack-setup/references/configuration.md) describes each field.
 
+## Split a feature branch into focused PRs
+
+Commit independently testable changes on a linear topic branch. Include the
+journey map and tests described in [journey planning](docs/journey-impact.md)
+at each proposed tip. From a clean Git root with an up-to-date base, run
+
+```bash
+node scripts/plan-stack.mjs --base origin/main
+```
+
+The JSON array describes a linear stack. Each item has a base SHA, head SHA,
+predecessor number, changed paths, line count, risk, expected behaviors and
+verification arguments. The first PR targets the supplied branch. Each later
+PR targets the previous PR branch. Adjacent commits with identical mapped
+journeys can share a PR if the combined diff stays within 200 additions plus
+deletions and eight files. Full-suite fallbacks stay separate.
+
+1. Review each boundary. Keep a behavior and its tests together. Split a
+   single oversized commit manually before retrying. Binary changes, empty
+   commits, merges and a diverged target require separate attention.
+2. In an isolated checkout at each head, prepare the environment and run the
+   reported verify argument array. Run the full suite and check-pr-size.mjs
+   against that item's base. Record results before publishing.
+3. Publish only with authorization. After a base moves or a squash merge,
+   refresh the remaining stack and verify the new diffs again.
+
+Planning reads Git objects. It does not rewrite history, create branches, run
+project code or open PRs. The planner cannot infer semantic independence.
+Review map changes and verify coverage against the original requirements.
+
 ## Enforce architectural boundaries
 
 Start with a concrete dependency your architecture forbids. For example,
