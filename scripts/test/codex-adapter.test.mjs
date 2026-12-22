@@ -5,7 +5,7 @@ import { existsSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { codexAdapter } from '../codex-adapter.mjs';
-import { verifiedCodexAdapter } from '../verified-codex.mjs';
+import { verifiedAgentAdapter, verifiedCodexAdapter } from '../agent-adapter.mjs';
 import { runWave } from '../run-wave.mjs';
 
 const tasks = [{ id: 'A', writes: ['a'] }, { id: 'B', writes: ['b'] }];
@@ -129,4 +129,37 @@ test('rejects moves from an undeclared source even when the destination is allow
   git('add', 'old');
   git('commit', '-qm', 'source');
   await assert.rejects(verifiedCodexAdapter(options).runTask(tasks[0]), /Outside declared scope: old/);
+});
+
+test('portable adapter passes one literal prompt and preserves verified scope', async t => {
+  const options = setup(t, 'test "$#" = 3 && test "$1" = "--mode" && test "$2" = "review work" || exit 1\nprintf "%s" "$3"\ntouch a');
+  options.args = ['--mode', 'review work'];
+  const task = { id: 'F01', writes: ['a', 'x; touch injected'] };
+  const adapter = verifiedAgentAdapter({
+    ...options,
+    integrateBatch([context]) {
+      const log = readFileSync(join(context.dir, 'worker.log'), 'utf8');
+      assert.match(log, /AGENTS\.md/);
+      assert.match(log, /implement-and-evaluate\/SKILL\.md for task F01/);
+      assert.ok(log.includes(JSON.stringify(task.writes)));
+      assert.deepEqual(context.snapshot.paths, ['a']);
+      return true;
+    },
+  });
+  options.args.push('late mutation');
+  assert.equal(await adapter.runTask(task), true);
+  assert.equal(await adapter.integrateBatch([task]), true);
+});
+
+test('portable worker rejects undeclared writes', async t => {
+  const options = setup(t, 'touch unexpected');
+  const adapter = verifiedAgentAdapter({ ...options, args: [] });
+  await assert.rejects(adapter.runTask(tasks[0]), /Outside declared scope/);
+});
+
+test('portable adapter never selects a default provider or parses shell strings', () => {
+  const policy = { verify() {}, integrateBatch() {}, isIntegrated() {}, timeoutMs: 500 };
+  for (const config of [{}, { binary: 'relative', args: [] }, { binary: '/bin/tool', args: '--mode' }]) {
+    assert.throws(() => verifiedAgentAdapter({ ...policy, ...config }), /absolute agent binary/);
+  }
 });
