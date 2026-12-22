@@ -184,6 +184,43 @@ Ask your agent to use `$stack-setup` first. It chooses a stack with you, or dete
 
 See [Testing](AGENTS.md#testing) for unit, integration, and single-test commands. The [configuration reference](.agents/skills/stack-setup/references/configuration.md) describes each field.
 
+## Verify local HTTP behavior
+
+For a managed HTTP service named api with a declared port in scaffold.config.json,
+save a reviewed plan as verification/http.json. Use read-only GET endpoints,
+synthetic data and stable scenario IDs tied to acceptance criteria.
+
+```json
+{
+  "service": "api",
+  "timeoutMs": 3000,
+  "checks": [
+    { "id": "F01-double", "path": "/double?n=3", "status": 200, "json": { "total": 6 } },
+    { "id": "F01-missing", "path": "/double", "status": 400, "json": { "error": "missing input" } }
+  ]
+}
+```
+
+Run from the project root in an isolated checkout. Restart stale services
+before testing changed code. Stop the environment you started even on failure.
+
+```bash
+node scripts/project.mjs init
+node scripts/verify-http.mjs verification/http.json
+node scripts/project.mjs stop
+```
+
+Capture the verifier exit code before cleanup. Exit 0 requires every status and
+JSON value to match exactly. Exit 1 indicates a failed check or lost readiness.
+Exit 2 indicates invalid input or environment. Keep the JSON report with the
+plan and tested revision. Compare the same plan before and after a fix.
+The report omits URLs and bodies and identifies the plan by SHA-256.
+It does not attest the running binary or a production deployment.
+
+Limits are IPv4 loopback, no redirects, 1–20 checks, 1–30000 ms per request
+and 1 MiB per response. To automate, add the verifier as a root package gate
+after configuring service startup in your verification workflow.
+
 ## Contribute
 
 Follow the [Git policy](AGENTS.md#git-policy) and check the known [pitfalls](AGENTS.md#pitfalls). `AGENTS.md` is a living document: when an agent repeats a mistake, record the correction there.
