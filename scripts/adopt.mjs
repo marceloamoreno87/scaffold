@@ -1,0 +1,81 @@
+import { execFileSync } from 'node:child_process';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+
+const source = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
+const paths = ['.agents', '.playwright', 'docs', 'scripts', '.gitignore', 'AGENTS.md',
+  'CLAUDE.md', 'GEMINI.md', 'README.md', 'plugins.md', '.codex/agents',
+  '.codex/config.toml', '.codex/harness-sources.json'];
+const git = (args, input) => execFileSync('git', args, { cwd: source, input, maxBuffer: 128 * 1024 ** 2 });
+const stat = path => lstatSync(path, { throwIfNoEntry: false });
+
+function distribution(ref) {
+  const list = git(['ls-tree', '-rz', ref, '--', ...paths]).toString().split('\0').filter(Boolean);
+  const files = list.map(line => {
+    const match = /^(100644|100755) blob ([a-f0-9]+)\t([^\\:\r\n\t]+)$/.exec(line);
+    if (!match || match[3].split('/').some(p => ['.', '..', '.git'].includes(p.toLowerCase()))) {
+      throw new Error('Unsafe or unsupported distribution entry');
+    }
+    return { path: match[3], oid: match[2], mode: match[1] === '100755' ? 0o755 : 0o644 };
+  });
+  if (!files.some(f => f.path === 'scripts/check-harness.mjs')) throw new Error('Missing scaffold validator');
+  const blobs = git(['cat-file', '--batch'], files.map(f => f.oid + '\n').join(''));
+  let offset = 0;
+  for (const file of files) {
+    const end = blobs.indexOf(10, offset);
+    const [oid, type, size] = blobs.toString('ascii', offset, end).split(' ');
+    if (oid !== file.oid || type !== 'blob') throw new Error('Missing source object');
+    file.bytes = blobs.subarray(end + 1, end + 1 + Number(size));
+    offset = end + 2 + Number(size);
+  }
+  return files;
+}
+
+function classify(target, file) {
+  let parent = target;
+  for (const part of file.path.split('/').slice(0, -1)) {
+    parent = join(parent, part);
+    const entry = stat(parent);
+    if (entry && !entry.isDirectory()) return 'blocked';
+  }
+  const path = join(target, file.path);
+  const entry = stat(path);
+  if (!entry) return 'add';
+  if (!entry.isFile()) return 'blocked';
+  return readFileSync(path).equals(file.bytes) ? 'same' : 'conflict';
+}
+
+function main() {
+  const { values, positionals } = parseArgs({ allowPositionals: true,
+    options: { apply: { type: 'boolean' } } });
+  if (positionals.length !== 1) throw new Error('Usage: node scripts/adopt.mjs <existing-directory> [--apply]');
+  const target = realpathSync(positionals[0]);
+  const outside = (a, b) => relative(a, b).split(sep)[0] === '..';
+  if (!stat(target).isDirectory() || !outside(source, target) || !outside(target, source)) {
+    throw new Error('Use separate source and destination directories');
+  }
+  const revision = git(['rev-parse', 'HEAD']).toString().trim();
+  const files = distribution(revision);
+  const plan = files.map(file => ({ path: file.path, action: classify(target, file) }));
+  const blocked = plan.some(row => row.action === 'blocked');
+  if (values.apply && !blocked) {
+    for (const [i, file] of files.entries()) {
+      if (plan[i].action !== 'add') continue;
+      if (classify(target, file) !== 'add') throw new Error('Destination changed during adoption');
+      const path = join(target, file.path);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, file.bytes, { flag: 'wx', mode: file.mode });
+    }
+  }
+  console.log(JSON.stringify({ revision, target, applied: Boolean(values.apply && !blocked), plan }));
+  if (blocked || plan.some(row => row.action === 'conflict')) process.exitCode = 1;
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 2;
+}
