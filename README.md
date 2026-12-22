@@ -26,6 +26,41 @@ Exit 0 means the command succeeded. Follow the reported setup and verification
 steps in the destination before developing. Project commands are never run
 by this installer. GitHub workflows require separate setup.
 
+## Configure checks from the stack
+
+In the adopted **project root**, after creating or locating the application
+manifest, preview a starter configuration. No commands or installers run
+during detection. Review the output and the project's own scripts first.
+
+```bash
+node scripts/configure-checks.mjs
+node scripts/configure-checks.mjs --apply
+node scripts/project.mjs check
+node scripts/project.mjs verify
+```
+
+Only --apply creates scaffold.config.json. It never replaces an existing file.
+The last command executes the configured tests and gates. Use a trusted
+checkout with its toolchain and dependencies installed.
+
+| Root evidence | Test suite | Additional checks |
+|---|---|---|
+| go.mod | Go verbose tests without cached results | go vet |
+| Cargo.toml, single crate | cargo test | cargo check --all-targets |
+| pytest.ini, pytest configuration in pyproject.toml or pytest in requirements.txt | python -m pytest | python -m pip check in the active environment |
+| package.json with recognized test and gate scripts | npm, pnpm or Yarn test script | Declared lint, typecheck and build scripts |
+
+Node detection supports Jest, Vitest run and node --test scoped to test/,
+tests/ or src/. Avoid unscoped discovery that can count Scaffold tests as
+application coverage. Each preset checks standard output summaries for a
+positive pass count. Customize ran_pattern for other reporters. Verify a
+deliberately failing assertion before trusting the setup.
+
+Detection uses root markers only. Use stack-setup for mixed stacks, workspaces,
+existing configurations, unsupported tools or custom commands. Add service
+setup, race checks, integration and browser journeys where relevant. Null test
+kinds have no configured coverage.
+
 ## First task
 
 Use Claude Code, Codex, Antigravity or another agentic IDE or CLI. Start with [AGENTS.md](AGENTS.md). If your tool does not discover repository instructions, give it this prompt from the project root:

@@ -40,7 +40,7 @@ function start() {
     } else {
       if (state.missing.length) next.push('Review missing core files and the template revision.');
       if (state.configuration === 'invalid') next.push('Repair scaffold.config.json using the stack-setup guide.');
-      if (state.configuration === 'missing') next.push('Use stack-setup to configure project commands.');
+      if (state.configuration === 'missing') next.push('Preview node scripts/configure-checks.mjs in the destination or use stack-setup for custom commands.');
       if (mode === 'new') next.push('Describe the first milestone and acceptance criteria in docs/PRD.md.');
       if (state.readyToVerify && !conflicts.length) {
         next.push('Review configured commands. Run node scripts/check-harness.mjs and node scripts/project.mjs test.');
