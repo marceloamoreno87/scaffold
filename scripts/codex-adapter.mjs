@@ -1,7 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { closeSync, mkdtempSync, openSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, isAbsolute, join } from 'node:path';
 import { checkWave } from './check-wave.mjs';
 
 function execute(binary, args, cwd, dir, timeoutMs) {
@@ -29,7 +29,22 @@ function execute(binary, args, cwd, dir, timeoutMs) {
   }
 }
 
-export function codexAdapter({ isIntegrated, verify, integrateBatch, timeoutMs, binary = 'codex' }) {
+export function codexAdapter(options) {
+  return worker({ ...options, binary: options.binary ?? 'codex' },
+    ['exec', '--sandbox', 'workspace-write'], '$implement-and-evaluate ');
+}
+
+export function agentAdapter(options) {
+  const { binary, args } = options;
+  if (typeof binary !== 'string' || !isAbsolute(binary) || binary.includes('\0')
+      || !Array.isArray(args) || !args.every(arg => typeof arg === 'string' && !arg.includes('\0'))) {
+    throw new Error('Provide an absolute agent binary path and an array of argument strings');
+  }
+  return worker(options, [...args], 'Read AGENTS.md and follow ' +
+    '.agents/skills/implement-and-evaluate/SKILL.md for task ');
+}
+
+function worker({ isIntegrated, verify, integrateBatch, timeoutMs, binary }, args, instruction) {
   if (process.platform === 'win32') throw new Error('POSIX process groups required');
   if (![isIntegrated, verify, integrateBatch].every(fn => typeof fn === 'function')) {
     throw new Error('Provide isIntegrated, verify and integrateBatch functions');
@@ -53,9 +68,9 @@ export function codexAdapter({ isIntegrated, verify, integrateBatch, timeoutMs, 
       const context = { task, base, dir, cwd, branch };
       console.error('Wave evidence', task.id, dir);
       git('worktree', 'add', '-q', '-b', branch, cwd, base);
-      const prompt = '$implement-and-evaluate ' + task.id + ' Limit changes to ' +
+      const prompt = instruction + task.id + ' Limit changes to ' +
         JSON.stringify(task.writes) + '. Do not push or merge.';
-      const result = await execute(binary, ['exec', '--sandbox', 'workspace-write', prompt], cwd, dir, timeoutMs);
+      const result = await execute(binary, [...args, prompt], cwd, dir, timeoutMs);
       writeFileSync(join(dir, 'result.json'), JSON.stringify({ ...context, result }), { mode: 0o600 });
       if (result.code !== 0 || result.timedOut || await verify(structuredClone(context)) !== true) return false;
       accepted.set(task.id, context);

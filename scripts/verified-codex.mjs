@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, createReadStream, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { codexAdapter } from './codex-adapter.mjs';
+import { agentAdapter, codexAdapter } from './codex-adapter.mjs';
 
 async function snapshot({ task, base, dir, cwd, branch }) {
   const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' });
@@ -38,10 +38,18 @@ async function snapshot({ task, base, dir, cwd, branch }) {
 }
 
 export function verifiedCodexAdapter(options) {
+  return verified(options, codexAdapter);
+}
+
+export function verifiedAgentAdapter(options) {
+  return verified(options, agentAdapter);
+}
+
+function verified(options, factory) {
   const { verify, integrateBatch } = options;
   if (typeof verify !== 'function' || typeof integrateBatch !== 'function') throw new Error('Missing project policy');
   const approved = new Map();
-  return codexAdapter({
+  return factory({
     ...options,
     async verify(context) {
       const before = await snapshot(context);
