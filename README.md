@@ -15,6 +15,24 @@ Use Claude Code, Codex, Antigravity or another agentic IDE or CLI. Start with [A
 - [Local architecture and analysis skills](plugins.md)
 - [Feature progress](docs/prd_progress.json)
 
+## Inspect a new or existing project
+
+Run `node scripts/doctor.mjs ../my-project` from a trusted Scaffold checkout
+before adoption and after updates. Omit the path to inspect the current directory.
+The command reads core path types, root stack markers, instruction filenames and
+the shared project configuration. It does not run project commands or require
+credentials, plugins or any particular AI client.
+
+- Exit 0 means the inspected files and configuration are ready for verification.
+  Review configured commands, then run the harness and project checks below.
+- Exit 1 lists preparation steps. Review blocked paths and configuration errors,
+  preview missing files and follow the stack-setup skill when needed.
+- Exit 2 indicates that the directory could not be inspected.
+
+Markers are hints. This check cannot verify installed toolchains, instruction
+compatibility, test coverage or support for a specific client. For a monorepo,
+package names come from scaffold.config.json. Nested stacks are not auto-detected.
+
 ## Adopt from a dedicated Scaffold Git clone
 
 Use a trusted, unmodified template clone and an existing, separate destination

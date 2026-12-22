@@ -21,6 +21,17 @@ jobs:
           echo "commit=$raw" >> "$GITHUB_OUTPUT"
       - run: node scripts/check-harness.mjs
       - run: node --test scripts/test/*.test.mjs
+      - name: Check a fresh installation from the committed distribution
+        run: |
+          set -euo pipefail
+          target=$(mktemp -d)
+          node scripts/adopt.mjs "$target" --apply > "$RUNNER_TEMP/adoption.json"
+          node "$target/scripts/check-harness.mjs"
+          status=0
+          node scripts/doctor.mjs "$target" > "$RUNNER_TEMP/doctor.json" || status=$?
+          test "$status" = 1
+          jq -e '.next == ["stack-setup"] and .configuration == "missing"' "$RUNNER_TEMP/doctor.json"
+          node scripts/adopt.mjs "$target" | jq -e 'all(.plan[]; .action == "same")'
 
   evidence:
     needs: validate
