@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, renameSync, rmSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 const source = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
@@ -33,7 +33,7 @@ function distribution(ref) {
   return files;
 }
 
-function classify(target, file) {
+function classify(target, file, previous) {
   let parent = target;
   for (const part of file.path.split('/').slice(0, -1)) {
     parent = join(parent, part);
@@ -42,26 +42,55 @@ function classify(target, file) {
   }
   const path = join(target, file.path);
   const entry = stat(path);
-  if (!entry) return 'add';
+  if (!entry) return previous ? 'deleted-locally' : 'add';
   if (!entry.isFile()) return 'blocked';
-  return readFileSync(path).equals(file.bytes) ? 'same' : 'conflict';
+  const bytes = readFileSync(path);
+  if (bytes.equals(file.bytes)) return 'same';
+  if (!previous) return 'conflict';
+  if (bytes.equals(previous.bytes)) return 'update';
+  return previous.oid === file.oid ? 'customized' : 'conflict';
+}
+
+function replace(target, file, previous) {
+  const path = join(target, file.path);
+  const dir = mkdtempSync(join(dirname(path), '.scaffold-update-'));
+  try {
+    const pending = join(dir, 'pending');
+    const mode = stat(path).mode & 0o777;
+    writeFileSync(pending, file.bytes, { flag: 'wx', mode });
+    if (classify(target, file, previous) !== 'update') throw new Error('Destination changed during update');
+    renameSync(pending, path);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true,
-    options: { apply: { type: 'boolean' } } });
-  if (positionals.length !== 1) throw new Error('Usage: node scripts/adopt.mjs <existing-directory> [--apply]');
+    options: { apply: { type: 'boolean' }, from: { type: 'string' } } });
+  if (positionals.length !== 1) throw new Error('Usage: node scripts/adopt.mjs <existing-directory> [--from <full-commit>] [--apply]');
   const target = realpathSync(positionals[0]);
   const outside = (a, b) => relative(a, b).split(sep)[0] === '..';
   if (!stat(target).isDirectory() || !outside(source, target) || !outside(target, source)) {
     throw new Error('Use separate source and destination directories');
   }
   const revision = git(['rev-parse', 'HEAD']).toString().trim();
+  const prior = new Map();
+  if (values.from !== undefined) {
+    if (!/^[a-f0-9]{40}$/.test(values.from)) throw new Error('Expected the full installed commit SHA');
+    git(['merge-base', '--is-ancestor', values.from, revision]);
+    for (const file of distribution(values.from)) prior.set(file.path, file);
+  }
   const files = distribution(revision);
-  const plan = files.map(file => ({ path: file.path, action: classify(target, file) }));
+  const plan = files.map(file => ({ path: file.path, action: classify(target, file, prior.get(file.path)) }));
+  const current = new Set(files.map(f => f.path));
+  for (const path of prior.keys()) {
+    if (!current.has(path)) plan.push({ path, action: 'retired' });
+  }
   const blocked = plan.some(row => row.action === 'blocked');
   if (values.apply && !blocked) {
     for (const [i, file] of files.entries()) {
+      if (plan[i].action === 'update') replace(target, file, prior.get(file.path));
       if (plan[i].action !== 'add') continue;
       if (classify(target, file) !== 'add') throw new Error('Destination changed during adoption');
       const path = join(target, file.path);
@@ -69,8 +98,8 @@ function main() {
       writeFileSync(path, file.bytes, { flag: 'wx', mode: file.mode });
     }
   }
-  console.log(JSON.stringify({ revision, target, applied: Boolean(values.apply && !blocked), plan }));
-  if (blocked || plan.some(row => row.action === 'conflict')) process.exitCode = 1;
+  console.log(JSON.stringify({ revision, from: values.from, target, applied: Boolean(values.apply && !blocked), plan }));
+  if (blocked || plan.some(row => ['conflict', 'retired', 'deleted-locally'].includes(row.action))) process.exitCode = 1;
 }
 
 try {

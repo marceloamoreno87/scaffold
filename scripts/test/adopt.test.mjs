@@ -56,3 +56,34 @@ test('blocks symlink traversal before writing anything', t => {
   assert.equal(run('--apply').status, 1);
   assert.ok(!existsSync(join(target, 'README.md')));
 });
+
+test('updates only unmodified files and preserves both kinds of local edits', t => {
+  const { root, target, run, git } = setup(t);
+  const base = git('rev-parse', 'HEAD');
+  assert.equal(run('--apply').status, 0);
+  writeFileSync(join(target, 'README.md'), 'local');
+  writeFileSync(join(target, 'scripts/adopt.mjs'), 'customized');
+  writeFileSync(join(root, 'scripts/check-harness.mjs'), 'v2');
+  git('commit', '-qam', 'upgrade');
+  const preview = JSON.parse(run('--from', base).stdout);
+  assert.equal(readFileSync(join(target, 'scripts/check-harness.mjs'), 'utf8'), 'validator');
+  assert.deepEqual(preview.plan.map(row => row.action).sort(), ['conflict', 'customized', 'update']);
+  assert.equal(run('--apply', '--from', base).status, 1);
+  assert.equal(readFileSync(join(target, 'README.md'), 'utf8'), 'local');
+  assert.equal(readFileSync(join(target, 'scripts/adopt.mjs'), 'utf8'), 'customized');
+  assert.equal(readFileSync(join(target, 'scripts/check-harness.mjs'), 'utf8'), 'v2');
+});
+
+test('keeps local deletions and never deletes retired files', t => {
+  const { target, run, git } = setup(t);
+  const base = git('rev-parse', 'HEAD');
+  run('--apply');
+  rmSync(join(target, 'scripts/adopt.mjs'));
+  git('rm', '-qf', 'README.md');
+  git('commit', '-qm', 'retire file');
+  const result = run('--apply', '--from', base);
+  assert.equal(result.status, 1);
+  assert.ok(!existsSync(join(target, 'scripts/adopt.mjs')));
+  assert.equal(readFileSync(join(target, 'README.md'), 'utf8'), 'original');
+  assert.equal(run('--apply', '--from', 'HEAD').status, 2);
+});
