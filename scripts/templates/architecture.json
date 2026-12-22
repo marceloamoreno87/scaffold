@@ -1,0 +1,8 @@
+[
+  {
+    "id": "config-no-runtime",
+    "scope": "scripts/lib/project-config.mjs",
+    "suffix": ".mjs",
+    "forbid": ["child_process", "project-environment.mjs", "project.mjs", "process.env"]
+  }
+]

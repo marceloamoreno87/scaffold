@@ -184,6 +184,44 @@ Ask your agent to use `$stack-setup` first. It chooses a stack with you, or dete
 
 See [Testing](AGENTS.md#testing) for unit, integration, and single-test commands. The [configuration reference](.agents/skills/stack-setup/references/configuration.md) describes each field.
 
+## Enforce architectural boundaries
+
+Start with a concrete dependency your architecture forbids. For example,
+keep SQL drivers and environment access out of a Go domain layer. Save
+the following as verification/architecture.json in the project.
+
+```json
+[
+  {
+    "id": "domain-isolation",
+    "scope": "internal/domain",
+    "suffix": ".go",
+    "forbid": ["database/sql", "os.Getenv("]
+  }
+]
+```
+
+Run `node scripts/check-architecture.mjs verification/architecture.json`
+from the Git root. Append the following gate to the appropriate package's
+gates in scaffold.config.json. Keep all existing checks.
+
+```json
+{"name":"Architecture","cwd":".","run":"node scripts/check-architecture.mjs verification/architecture.json"}
+```
+
+Run `node scripts/project.mjs gates` locally and in CI before merge. Verify
+that adding a forbidden dependency fails and removing it passes. Review
+policy changes separately. The Scaffold suite exercises its own configuration
+boundary in scripts/templates/architecture.json.
+
+Each unique rule covers a file or directory and one suffix. The checker
+reads tracked and nonignored new working files. Exit 1 reports violations
+by rule, path and line or a rule matching no files. Exit 2 indicates invalid
+input, missing files, symlinks or unreadable sources. Only regular UTF-8
+files are supported. Matching is literal, case-sensitive and line-based.
+Comments can match. Aliases, indirect dependencies and split expressions
+can escape detection. Keep language-specific analyzers for semantic checks.
+
 ## Verify local HTTP behavior
 
 For a managed HTTP service named api with a declared port in scaffold.config.json,
