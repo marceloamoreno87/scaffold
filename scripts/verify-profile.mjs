@@ -23,6 +23,11 @@ function plan(base, minimum) {
   const broad = size.lines >= 100 || size.files >= 5;
   const level = Math.max(riskFloor, broad ? 2 : 0, profiles.indexOf(minimum));
   const commands = level ? [[project, 'verify']] : [[project, 'test'], [project, 'gates']];
+  const folder = 'verification/scaffold-regressions';
+  if (git('diff', '--no-renames', '--diff-filter=a', '--name-only', size.base, head, '--', folder)) {
+    throw Error('Existing regression records must be preserved');
+  }
+  if (git('ls-tree', '-r', '--name-only', head, '--', folder)) commands.unshift(['scripts/regressions.mjs', 'check']);
   if (level >= 2) commands.push(['scripts/run-journeys.mjs'], [project, 'run', 'security'],
     [project, 'run', 'recovery']);
   if (level === 3) commands.push([project, 'run', 'invariants']);
