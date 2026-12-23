@@ -164,3 +164,35 @@ smoke report. Never reuse a previous decision after a release or telemetry chang
 
 Require exit zero and a current report. Archive the inputs and result even on
 failure. This command neither deploys nor rolls back a release.
+
+## Observe the release after the gate passes
+
+Run this optional check from a trusted job with the merge available in Git.
+Use the same manifest, harness evidence and release result as release-trace.mjs.
+This reruns the trace and links observations to the PR, merge and deployment.
+Use a protected copy of the canary policy above with a positive integer
+`minWindows` added. For example, three five-minute windows require 15 minutes
+of coverage. Set maxAgeMs to allow for exporter lag and your polling cadence.
+
+Have your metrics exporter write a JSON array of canary telemetry objects
+in chronological order. Add `"complete": true` and the manifest's `deployment`
+ID to each complete window. Start exactly at release-result.json's evaluatedAtMs.
+Use adjacent intervals of windowMs with both revisions serving comparable traffic.
+Do not substitute historical stable traffic after the old revision stops serving.
+Rerun at each window close with the entire series for this deployment.
+
+```sh
+node scripts/observe-release.mjs manifest.json harness-evidence.json release-result.json observation-policy.json windows.json > observation.json
+```
+
+- PASS (0) requires sufficient uninterrupted coverage, a fresh last window
+  and no threshold breaches. It only covers the reported interval.
+- ROLLBACK_RECOMMENDED (1) preserves any measured breach even after recovery
+  or missing data. Check the current deployment and follow the incident runbook.
+- HOLD (2) blocks progress on missing, stale, inconsistent or invalid evidence
+  without a confirmed breach. Treat missing output as a failure.
+
+Archive the five inputs and the report together. Review the top-level decision
+rather than the nested release decision, which describes the earlier gate.
+Verify exporter provenance separately. Digests identify input bytes and cannot
+authenticate a source. The command neither collects metrics nor changes traffic.
