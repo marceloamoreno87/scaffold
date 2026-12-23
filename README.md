@@ -184,6 +184,38 @@ Ask your agent to use `$stack-setup` first. It chooses a stack with you, or dete
 
 See [Testing](AGENTS.md#testing) for unit, integration, and single-test commands. The [configuration reference](.agents/skills/stack-setup/references/configuration.md) describes each field.
 
+## Select a verification profile
+
+From a clean Git root, preview checks against the actual PR target. Review
+the project commands and prepare the isolated test environment before --run.
+
+```bash
+node scripts/verify-profile.mjs --base origin/main
+node scripts/verify-profile.mjs --base origin/main --minimum standard --run
+```
+
+| Profile | Automatic floor | Local checks |
+|---|---|---|
+| lite | R0 documentation | Full test command and configured gates |
+| standard | R1 tests or R2 application | Project verify including all configured test kinds and gates |
+| production | At least 100 changed lines or five files | Standard plus all mapped journeys and security and recovery tasks |
+| critical | R3 sensitive domain or R4 controls | Production plus the invariants task |
+
+The highest applicable level wins. --minimum can only raise it. Paths and
+diff size are heuristics. Set a production or critical floor in trusted CI
+when required by the project. Existing size limits and required checks apply.
+
+Configure tests.all for every package. Production and critical also require
+verification/journeys.json, file test support and project tasks named security
+and recovery in scaffold.config.json. Critical adds invariants. Use read-only
+checks or isolated rehearsals. Never configure recovery to change production.
+
+JSON on stdout distinguishes planned from local-pass. Logs go to stderr.
+Exit 1 means a check failed or the checkout changed. Exit 2 means planning
+or setup failed. Local success grants no release or merge permission. Enforce
+the external list separately through the release gate and, for critical
+changes, independent review and owner approval. No CI settings change automatically.
+
 ## Split a feature branch into focused PRs
 
 Commit independently testable changes on a linear topic branch. Include the
