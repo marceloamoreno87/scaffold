@@ -184,6 +184,38 @@ Ask your agent to use `$stack-setup` first. It chooses a stack with you, or dete
 
 See [Testing](AGENTS.md#testing) for unit, integration, and single-test commands. The [configuration reference](.agents/skills/stack-setup/references/configuration.md) describes each field.
 
+## Turn a reproduced defect into a regression check
+
+Use prevent-recurrence to document the cause in the test and check a nearby
+valid case. Prefer a structural fix when possible. Use a dedicated test file
+with a stable ID and a trusted tests.file command that forwards stdout and
+exit codes. Use synthetic data. For example, a Node test can finish with
+
+```js
+const correct = add(2, 3) === 5 && add(2, 0) === 2;
+console.log('REGRESSION BUG-7 ' + (correct ? 'PASS' : 'FAIL'));
+if (!correct) process.exitCode = 1;
+```
+
+1. Commit the reproducer on a local topic branch before fixing the defect.
+   From a clean Git root, run
+   `node scripts/regressions.mjs capture BUG-7 tests/total.mjs`.
+   Only the exact FAIL line with exit 1 creates a new JSON record under
+   verification/scaffold-regressions/. The record includes the revision,
+   test path and SHA-256 of the test. It contains no captured logs.
+2. Fix the implementation. Run `node scripts/regressions.mjs check` with
+   the same test. Each record requires its exact PASS line and exit 0.
+   Review the fix, test and record together. Commit the record and fix.
+3. Run `node scripts/verify-profile.mjs --base origin/main --run` in CI.
+   All four profiles replay committed records before other local checks.
+   Changing or deleting a base record blocks planning. Changing its pinned
+   test blocks replay. Keep tests small and stable. Plan migrations separately.
+
+Review new records and runner changes independently. A marker cannot prove
+the assertion is meaningful. The recorded revision is provenance, not a
+requirement to fetch or execute historical code. Projects without records
+keep their existing profile commands.
+
 ## Select a verification profile
 
 From a clean Git root, preview checks against the actual PR target. Review
