@@ -316,6 +316,37 @@ files are supported. Matching is literal, case-sensitive and line-based.
 Comments can match. Aliases, indirect dependencies and split expressions
 can escape detection. Keep language-specific analyzers for semantic checks.
 
+## Verify a local UI journey
+
+This optional check uses a project-installed `playwright-core` and Google Chrome.
+Use an isolated, disposable managed service with synthetic data. The button
+will be clicked twice, once per viewport. Use a repeatable flow without
+external resources or redirects. Save a plan as `verification/ui.json`.
+
+```json
+{
+  "service": "web",
+  "path": "/checkout",
+  "button": "Confirm order",
+  "heading": "Order confirmed",
+  "maxMs": 3000,
+  "baseline": {}
+}
+```
+
+After `node scripts/project.mjs init`, run
+`node scripts/verify-ui.mjs verification/ui.json`. Preserve its exit status
+and stop services you started with `node scripts/project.mjs stop`.
+
+The first run exits 1. Review mobile.png and desktop.png in the reported
+temporary directory before saving their SHA-256 values under `baseline.mobile`
+and `baseline.desktop`. Delete temporary images after review. Pin the OS,
+fonts, browser and test data for exact PNG comparisons. Exit 0 requires both
+views to match, a newly visible heading within the navigation-to-result
+budget and no final horizontal overflow or uncaught page error. Exit 2
+indicates a setup problem. This checks one local interaction, not production
+latency or comprehensive accessibility.
+
 ## Verify local HTTP behavior
 
 For a managed HTTP service named api with a declared port in scaffold.config.json,

@@ -1,0 +1,21 @@
+name: UI pilot
+on:
+  pull_request:
+    paths:
+      - scripts/verify-ui.mjs
+      - scripts/test/verify-ui.test.mjs
+      - .github/workflows/ui-pilot.yml
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" SCAFFOLD_UI_TEST=1 node --test scripts/test/verify-ui.test.mjs
